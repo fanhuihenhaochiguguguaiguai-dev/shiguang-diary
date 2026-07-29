@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "generatedAt": "2026-07-27",
+  "fallback": "system-ui, -apple-system, PingFang SC, Noto Sans SC, sans-serif",
+  "displayNote": "界面显示用户指定的七种字体名称；离线文件使用原项目内可分发的相近风格字体。",
+  "fonts": [
+    {
+      "name": "宋体",
+      "family": "Noto Serif SC",
+      "sourceName": "思源宋体",
+      "path": "fontsource-noto-serif-sc/400.css",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "name": "行楷",
+      "family": "Ma Shan Zheng",
+      "sourceName": "马善政体",
+      "path": "fontsource-ma-shan-zheng/400.css",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "name": "黑体",
+      "family": "Noto Sans SC",
+      "sourceName": "思源黑体",
+      "path": "fontsource-noto-sans-sc/400.css",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "name": "隶书",
+      "family": "Long Cang",
+      "sourceName": "龙藏体",
+      "path": "fontsource-long-cang/400.css",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "name": "楷体",
+      "family": "LXGW WenKai",
+      "sourceName": "霞鹜文楷",
+      "path": "lxgw-wenkai/font.css",
+      "license": "See bundled LICENSE"
+    },
+    {
+      "name": "仿宋",
+      "family": "ZCOOL XiaoWei",
+      "sourceName": "站酷小薇体",
+      "path": "fontsource-zcool-xiaowei/400.css",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "name": "微软雅黑",
+      "family": "MiSans Normal",
+      "sourceName": "MiSans",
+      "path": "misans/font.css",
+      "license": "Apache 2.0"
+    }
+  ]
+}

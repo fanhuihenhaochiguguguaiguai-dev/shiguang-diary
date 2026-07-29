@@ -1,0 +1,196 @@
+/* WebCat-21：编辑器逐层返回、可用字体面板与日历数字优化 */
+
+/* “更多”只保留真正可用的六个快捷入口；旧的标题装饰及其下方控件不再展示。 */
+#write .editor-more-body > .editor-subsection,
+#write .editor-more-body > .inline-image-tools,
+#write .editor-more-body > .format-panel,
+#write .editor-more-body > .ai-panel,
+#write .editor-more-body > .fieldrow,
+#write .editor-more-body > #moods,
+#write .editor-more-body > .template-bar,
+#write .editor-more-body > .template-note,
+#write .editor-more-body > .actions,
+#write .editor-more-body > p {
+  display: none !important;
+}
+
+#write .editor-more-tools[open] {
+  max-height: min(360px, 42dvh) !important;
+  overflow: hidden !important;
+}
+
+#write .editor-more-body {
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom)) !important;
+  overflow: auto !important;
+}
+
+#write .editor-tools-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+
+#write .editor-tools-head button {
+  grid-row: 1 / 3;
+  min-height: 42px;
+  padding: 8px 13px !important;
+  border-radius: 15px !important;
+}
+
+#write .editor-tools-head b {
+  min-width: 0;
+  color: #263c34;
+  font-size: 17px;
+}
+
+#write .editor-tools-head span {
+  min-width: 0;
+  overflow: hidden;
+  color: #75817b;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#write .editor-tool-shortcuts {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+
+#write .editor-tool-shortcuts button {
+  min-width: 0;
+  min-height: 52px;
+  padding: 9px 5px !important;
+  border-radius: 17px !important;
+  font-size: clamp(13px, 3.6vw, 16px) !important;
+  white-space: nowrap;
+}
+
+/* FontManager 会把面板移到 #write 直属层，避免 Android WebView 的 transformed-parent 裁切。 */
+#write > .font-panel {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1950 !important;
+  width: 100% !important;
+  height: var(--app-height, 100dvh) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding:
+    calc(12px + env(safe-area-inset-top))
+    16px
+    calc(18px + env(safe-area-inset-bottom)) !important;
+  overflow: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #f8f6ef !important;
+  box-shadow: none !important;
+  overscroll-behavior: contain;
+}
+
+#write > .font-panel:not(.show) {
+  display: none !important;
+}
+
+#write > .font-panel.show {
+  display: block !important;
+}
+
+#write > .font-panel .font-panel-head {
+  position: sticky;
+  top: calc(-12px - env(safe-area-inset-top));
+  z-index: 3;
+  margin: calc(-12px - env(safe-area-inset-top)) -16px 14px;
+  padding:
+    calc(14px + env(safe-area-inset-top))
+    16px
+    13px;
+  background: rgba(248, 246, 239, .96);
+  border-bottom: 1px solid rgba(44, 72, 61, .10);
+  backdrop-filter: blur(14px);
+}
+
+#write > .font-panel .font-grid {
+  padding-bottom: 18px;
+}
+
+/* 正文始终从左上角起笔，避免旧样式把占位文字或光标放到中间。 */
+#write .rich-editor,
+body.focus-writing #write .rich-editor {
+  display: block !important;
+  align-items: initial !important;
+  justify-content: initial !important;
+  text-align: left !important;
+  vertical-align: top !important;
+}
+
+#write .rich-editor:empty::before,
+body.focus-writing #write .rich-editor:empty::before {
+  display: block !important;
+  width: 100%;
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+/* 数字更紧凑、易读，今日和选中日期保持清晰区分。 */
+.calendar .day {
+  border-radius: 13px !important;
+  font-variant-numeric: tabular-nums;
+  transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
+}
+
+.calendar .day-number,
+.calendar .day.has .day-number {
+  display: grid !important;
+  place-items: center;
+  min-width: clamp(27px, 8vw, 34px) !important;
+  height: clamp(27px, 8vw, 34px) !important;
+  padding: 0 3px;
+  border-radius: 11px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(241,246,241,.91)) !important;
+  color: #385248 !important;
+  box-shadow:
+    0 5px 14px rgba(48, 80, 67, .10),
+    inset 0 0 0 1px rgba(54, 91, 76, .08) !important;
+  font-family: "MiSans Normal", "Noto Sans SC", system-ui, sans-serif !important;
+  font-size: clamp(13px, 3.7vw, 16px) !important;
+  font-weight: 720 !important;
+  line-height: 1 !important;
+  letter-spacing: -.02em;
+  text-shadow: none !important;
+}
+
+.calendar .day.today .day-number {
+  box-shadow:
+    0 0 0 2px #e7f1eb,
+    0 0 0 3px #587c6c !important;
+}
+
+.calendar .day.selected {
+  background: linear-gradient(145deg, #2d6b57, #1f5142) !important;
+  box-shadow: 0 8px 18px rgba(34, 86, 68, .24) !important;
+}
+
+.calendar .day.selected .day-number {
+  background: transparent !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.calendar .day:active {
+  transform: scale(.94);
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  #write .editor-more-tools[open] {
+    max-height: 56dvh !important;
+  }
+
+  #write > .font-panel {
+    padding-left: max(18px, env(safe-area-inset-left)) !important;
+    padding-right: max(18px, env(safe-area-inset-right)) !important;
+  }
+}

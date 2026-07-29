@@ -1,0 +1,10 @@
+:root {
+  --product-radius-sm: 12px;
+  --product-radius-md: 18px;
+  --product-radius-lg: 28px;
+  --product-editor-bg: #14271f;
+  --product-editor-surface: #20362c;
+  --product-editor-text: #f4f0e5;
+  --product-editor-muted: #aebbb2;
+  --product-editor-line: #536d5e;
+}

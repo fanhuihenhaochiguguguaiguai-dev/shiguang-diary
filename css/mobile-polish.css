@@ -1,0 +1,350 @@
+/* WebCat-18：统一中国手机端的紧凑排版，并覆盖历史编辑器样式冲突。 */
+:root {
+  --cn-ui-font: "MiSans Normal", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+body,
+button,
+input,
+textarea,
+select,
+.ai-chat-root {
+  font-family: var(--cn-ui-font) !important;
+  letter-spacing: 0 !important;
+}
+
+/* 桌宠气泡必须使用包含中文字符的界面字体，避免部分 WebView 显示成方框。 */
+.moo-pet-bubble {
+  font-family: var(--cn-ui-font) !important;
+}
+
+/*
+ * WebCat 不报告键盘高度时，聊天内部按估算值缩小，
+ * 但根背景始终铺满屏幕，避免露出首页形成“半屏聊天”。
+ */
+body.keyboard-fallback.ai-chat-open .ai-chat-root {
+  box-sizing: border-box;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding-bottom: var(--keyboard-height) !important;
+}
+body.keyboard-fallback.ai-chat-open .ai-chat-scroll-control {
+  bottom: calc(72px + var(--keyboard-height) + env(safe-area-inset-bottom)) !important;
+}
+.ai-chat-dismiss-keyboard {
+  display: none;
+  width: 42px;
+  min-width: 42px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #e8ece7;
+  color: #4d6056;
+  font-size: 22px;
+  line-height: 1;
+}
+body.keyboard-fallback .ai-chat-composer {
+  grid-template-columns: minmax(0,1fr) 42px auto;
+}
+body.keyboard-fallback .ai-chat-dismiss-keyboard {
+  display: block;
+}
+
+/* 聊天文字收紧，减少大字号与松散行距。 */
+.ai-chat-heading strong { font-size: 15px !important; font-weight: 650 !important; }
+.ai-chat-heading span { font-size: 10px !important; }
+.ai-chat-content {
+  font-size: 15px !important;
+  line-height: 1.68 !important;
+  overflow-wrap: anywhere;
+}
+.ai-chat-bubble {
+  max-width: min(86%,720px) !important;
+  padding: 11px 13px !important;
+  border-radius: 18px !important;
+}
+.ai-chat-message { margin-bottom: 12px !important; }
+.ai-chat-actions button {
+  min-height: 32px !important;
+  padding: 0 11px !important;
+  font-size: 11px !important;
+}
+.ai-chat-composer textarea {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+}
+
+/* 日记编辑页：轻量纸张风格，与首页和聊天保持同一视觉语言。 */
+body.focus-writing,
+body.focus-writing #write {
+  background-color: var(--theme-bg-fallback) !important;
+  color: var(--theme-ink) !important;
+}
+body.focus-writing #write {
+  box-sizing: border-box !important;
+  position: fixed !important;
+  z-index: 900 !important;
+  top: var(--visual-viewport-top,0px) !important;
+  left: var(--visual-viewport-left,0px) !important;
+  width: 100% !important;
+  height: var(--visual-viewport-height,100dvh) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+body.focus-writing #write .editor {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(760px,100%) !important;
+  height: var(--visual-viewport-height,100dvh) !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(78px + env(safe-area-inset-bottom)) !important;
+  overflow: hidden !important;
+  background: color-mix(in srgb,var(--theme-page) 92%,var(--theme-bg-fallback)) !important;
+  color: var(--theme-ink) !important;
+}
+body.focus-writing .focus-bar {
+  position: relative !important;
+  top: auto !important;
+  z-index: 30 !important;
+  display: grid !important;
+  grid-template-columns: 42px minmax(0,1fr) auto !important;
+  align-items: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-height: 52px !important;
+  margin: 0 0 10px !important;
+  padding: 5px 6px !important;
+  border: 1px solid var(--theme-line) !important;
+  border-radius: 17px !important;
+  background: color-mix(in srgb,var(--theme-surface) 94%,transparent) !important;
+  box-shadow: 0 7px 22px rgba(38,54,44,.08) !important;
+  backdrop-filter: blur(16px);
+}
+body.focus-writing .editor-back-btn {
+  width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-ink) !important;
+}
+body.focus-writing .editor-back-btn span {
+  font-size: 31px !important;
+  font-weight: 300 !important;
+}
+body.focus-writing .focus-heading {
+  min-width: 0 !important;
+  text-align: left !important;
+}
+body.focus-writing .focus-heading strong {
+  display: block !important;
+  color: var(--theme-ink) !important;
+  font-size: 19px !important;
+  font-weight: 680 !important;
+  line-height: 1.15 !important;
+}
+body.focus-writing .focus-heading span {
+  display: block !important;
+  margin-top: 3px !important;
+  overflow: hidden !important;
+  color: var(--theme-muted) !important;
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body.focus-writing .editor-save-state {
+  display: inline-flex !important;
+  align-items: center !important;
+  max-width: 82px !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 5px 8px !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-muted) !important;
+  font-size: 9px !important;
+  line-height: 1 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body.focus-writing .editor-note-identity {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: 38px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 0 0 8px !important;
+  padding: 11px 12px !important;
+  border: 1px solid var(--theme-line) !important;
+  border-radius: 17px !important;
+  background: var(--theme-surface) !important;
+  background-image: none !important;
+  box-shadow: 0 7px 22px rgba(38,54,44,.06) !important;
+}
+body.focus-writing .editor-note-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb,var(--theme-accent) 13%,var(--theme-surface)) !important;
+  color: var(--theme-accent) !important;
+  font-size: 20px !important;
+}
+body.focus-writing #write .editor-note-copy > #title {
+  width: 100% !important;
+  min-height: 31px !important;
+  margin: 0 !important;
+  padding: 2px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--theme-ink) !important;
+  font-size: 21px !important;
+  font-weight: 680 !important;
+  line-height: 1.25 !important;
+}
+body.focus-writing #write .editor-note-copy > #title::placeholder {
+  color: color-mix(in srgb,var(--theme-muted) 70%,transparent) !important;
+}
+body.focus-writing .editor-note-copy > span {
+  margin-top: 2px !important;
+  color: var(--theme-muted) !important;
+  font-size: 9px !important;
+  line-height: 1.25 !important;
+}
+body.focus-writing #write .rich-editor {
+  box-sizing: border-box !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 150px !important;
+  margin: 0 !important;
+  padding: 15px 15px 82px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  border: 1px solid var(--theme-line) !important;
+  border-radius: 18px !important;
+  background: var(--theme-surface) !important;
+  background-image: none !important;
+  box-shadow: 0 9px 26px rgba(38,54,44,.07) !important;
+  color: var(--theme-ink) !important;
+  font-family: var(--cn-ui-font) !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.72 !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  text-indent: 0 !important;
+  direction: ltr !important;
+  vertical-align: top !important;
+  caret-color: var(--theme-accent) !important;
+  -webkit-overflow-scrolling: touch;
+}
+body.focus-writing #write .rich-editor:empty::before {
+  display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+  text-indent: 0 !important;
+  color: color-mix(in srgb,var(--theme-muted) 68%,transparent) !important;
+  font-size: 16px !important;
+}
+body.focus-writing .editor-word-count {
+  position: fixed !important;
+  z-index: 82 !important;
+  right: 24px !important;
+  bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+  min-width: auto !important;
+  padding: 4px 8px !important;
+  border: 1px solid var(--theme-line) !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb,var(--theme-surface) 92%,transparent) !important;
+  color: var(--theme-muted) !important;
+  font-size: 9px !important;
+  backdrop-filter: blur(10px);
+}
+body.focus-writing .editor-bottom-dock {
+  position: fixed !important;
+  z-index: 80 !important;
+  left: 50% !important;
+  bottom: max(7px,env(safe-area-inset-bottom)) !important;
+  display: grid !important;
+  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  gap: 4px !important;
+  width: min(520px,calc(100vw - 20px)) !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  padding: 5px !important;
+  transform: translateX(-50%) !important;
+  border: 1px solid var(--theme-line) !important;
+  border-radius: 19px !important;
+  background: color-mix(in srgb,var(--theme-surface) 94%,transparent) !important;
+  box-shadow: 0 10px 28px rgba(35,49,41,.16) !important;
+  backdrop-filter: blur(18px);
+}
+body.focus-writing .editor-dock-btn {
+  display: grid !important;
+  min-height: 48px !important;
+  padding: 4px !important;
+  place-items: center !important;
+  gap: 1px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  color: var(--theme-muted) !important;
+}
+body.focus-writing .editor-dock-btn span {
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+body.focus-writing .editor-dock-btn small {
+  color: inherit !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+}
+body.focus-writing .editor-dock-complete {
+  background: var(--theme-accent) !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+}
+body.keyboard-open.focus-writing #write .editor {
+  height: var(--visual-viewport-height,100dvh) !important;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+}
+body.keyboard-open.focus-writing .editor-bottom-dock {
+  bottom: max(7px,env(safe-area-inset-bottom)) !important;
+}
+body.keyboard-open.focus-writing .editor-word-count {
+  bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  body.focus-writing #write .editor {
+    padding-top: 5px !important;
+    padding-bottom: calc(62px + env(safe-area-inset-bottom)) !important;
+  }
+  body.focus-writing .focus-bar {
+    min-height: 44px !important;
+    margin-bottom: 5px !important;
+  }
+  body.focus-writing .focus-heading span,
+  body.focus-writing .editor-note-copy > span { display: none !important; }
+  body.focus-writing .editor-note-identity {
+    padding-block: 6px !important;
+    margin-bottom: 5px !important;
+  }
+  body.focus-writing .editor-bottom-dock {
+    height: 52px !important;
+    min-height: 52px !important;
+  }
+}

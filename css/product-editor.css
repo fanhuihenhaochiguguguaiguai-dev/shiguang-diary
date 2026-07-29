@@ -1,0 +1,72 @@
+/* 深绿色编辑页本身即为专注模式。 */
+body.focus-writing #write > .editor > #title {
+  display: block !important;
+  flex: 0 0 auto;
+}
+body.focus-writing #write .editor {
+  background: var(--product-editor-bg) !important;
+}
+body.focus-writing #write .rich-editor {
+  background: var(--product-editor-surface) !important;
+  color: var(--product-editor-text) !important;
+  border-color: var(--product-editor-line) !important;
+}
+body.focus-writing #write .rich-editor:empty::before { color: #829087 !important; }
+body.focus-writing .focus-bar { flex: 0 0 auto; }
+body.focus-writing .focus-heading span { color: var(--product-editor-muted) !important; font-size: 12px; }
+.focus-actions .primary { min-width: 70px; }
+.editor-tool-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 7px;
+}
+.editor-tool-shortcuts button { min-width: 0; padding-inline: 6px; }
+.editor-subsection { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.045); }
+.editor-subsection > b { display: block; margin-bottom: 9px; }
+body.focus-writing #write .editor-more-tools {
+  position: fixed;
+  z-index: 350;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: block !important;
+  width: min(760px, calc(100vw - 18px));
+  max-height: min(76dvh, 720px);
+  margin: 0;
+  overflow: auto;
+  transform: translate(-50%, 110%);
+  opacity: 0;
+  pointer-events: none;
+  border: 1px solid rgba(183,214,193,.24);
+  border-radius: 24px;
+  background: #183329;
+  box-shadow: 0 -18px 60px rgba(0,0,0,.36);
+  transition: transform .24s ease, opacity .2s ease;
+}
+body.focus-writing.editor-tools-open #write .editor-more-tools {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+body.focus-writing.editor-tools-open::after {
+  content: "";
+  position: fixed;
+  z-index: 340;
+  inset: 0;
+  background: rgba(3,15,11,.55);
+  pointer-events: none;
+}
+body.focus-writing #write .editor-more-tools > summary {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: #183329;
+}
+.version-diff {
+  display: inline-flex;
+  margin-top: 7px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #e7f0e7;
+  color: #52775b;
+  font-size: 11px;
+}

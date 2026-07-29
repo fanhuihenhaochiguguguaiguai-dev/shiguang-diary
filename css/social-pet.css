@@ -1,0 +1,121 @@
+/* WebCat-18：免密聊天、好友点对点聊天、桌宠成长与超长上下文。 */
+.ai-chat-mode-card{display:grid;gap:10px;margin-bottom:14px;padding:13px;border:1px solid var(--ai-chat-line);border-radius:18px;background:#fffefa}
+.ai-chat-mode-card>b{font-size:13px}.ai-chat-mode-card>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ai-chat-mode-card label{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:10px;border:1px solid var(--ai-chat-line);border-radius:14px;background:#f2f4ef}
+.ai-chat-mode-card label:has(input:checked){border-color:#759681;background:#eaf3ec}.ai-chat-mode-card input{margin:2px 0 0;accent-color:#416b56}
+.ai-chat-mode-card label span{display:grid;gap:3px;min-width:0}.ai-chat-mode-card label strong{font-size:11px}
+.ai-chat-mode-card label small,.ai-chat-mode-card p{color:#748078;font-size:9px;line-height:1.55}.ai-chat-mode-card p{margin:0}.ai-chat-api-entry.is-secondary{opacity:.76}
+
+/* WebCat-19：短视频应用常见的个人页式桌宠设置，仅借鉴信息层级，不复制品牌素材。 */
+.pet-settings-card{display:block!important;padding:0!important;overflow:hidden}
+.pet-settings-card>summary{list-style:none}.pet-settings-card>summary::-webkit-details-marker{display:none}
+.pet-settings-summary{display:grid;grid-template-columns:54px minmax(0,1fr) 24px;gap:12px;align-items:center;min-height:76px;padding:11px 13px;cursor:pointer;background:linear-gradient(145deg,#fff,#f1f6f2)}
+.pet-settings-summary img{width:54px;height:54px;object-fit:contain;border-radius:18px;background:#e8f0ea}
+.pet-settings-summary>span{display:grid;gap:4px;min-width:0}.pet-settings-summary b{font-size:15px}.pet-settings-summary small{overflow:hidden;color:#7b8880;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.pet-settings-summary i{color:#7c8981;font-size:25px;font-style:normal;transition:transform .18s ease}.pet-settings-card[open] .pet-settings-summary i{transform:rotate(90deg)}
+.pet-settings-body{display:grid;gap:9px;padding:0 11px 12px;border-top:1px solid rgba(49,72,60,.08);background:#f6f7f4}
+.pet-setting-section{padding:11px 0 0}.pet-setting-section+section{border-top:1px solid rgba(49,72,60,.08)}
+.pet-setting-section h3{margin:0 2px 8px;color:#69766f;font-size:10px;font-weight:650}
+.pet-settings-card .pet-setting-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+.pet-settings-card .pet-setting-grid label{display:flex!important;min-width:0!important;min-height:40px!important;align-items:center!important;gap:7px!important;padding:8px 9px!important;border:0!important;border-radius:12px!important;background:#fff!important;color:#3b4b42!important;font-size:10px!important}
+.pet-settings-card .pet-setting-grid label:has(select){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important}
+.pet-settings-card .pet-setting-grid select{min-width:72px;max-width:94px;border:0;background:transparent;color:#56665d;font-size:10px;text-align:right}
+.pet-settings-card .pet-setting-grid input{flex:0 0 auto;accent-color:#3a735b}
+.pet-settings-card .pet-setting-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.pet-settings-card .pet-setting-actions button{min-height:38px!important;padding:6px!important;border:0!important;border-radius:12px!important;background:#fff!important;color:#42544a!important;font-size:10px!important}
+
+.friend-connect-root{position:fixed;z-index:1320;top:var(--visual-viewport-top,0px);left:var(--visual-viewport-left,0px);box-sizing:border-box;width:var(--visual-viewport-width,100vw);height:var(--visual-viewport-height,100dvh);overflow:hidden;background:#f4f2ea;color:#293a31;font-family:var(--cn-ui-font)}
+.friend-connect-root[hidden]{display:none!important}body.friend-connect-open{position:fixed;inset:0;overflow:hidden!important}
+body.keyboard-fallback.friend-connect-open .friend-connect-root{top:0!important;left:0!important;width:100vw!important;height:100dvh!important;padding-bottom:var(--keyboard-height)}
+.friend-connect-shell{position:relative;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);width:min(920px,100%);height:100%;margin:auto;overflow:hidden}
+.friend-connect-shell>header{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid rgba(49,72,60,.1);background:rgba(250,248,241,.96)}
+.friend-connect-shell>header>button{min-height:42px;padding:0 13px;border:0;border-radius:14px;background:#e6ebe6;color:#344a3d;font-size:14px}
+.friend-connect-shell>header>button:first-child{padding:0;font-size:29px}.friend-connect-shell>header div{display:grid;gap:2px}
+.friend-connect-shell>header strong{font-size:17px}.friend-connect-shell>header span{color:#708077;font-size:10px}
+#friendConnectionState[data-tone=ready]{color:#397254}#friendConnectionState[data-tone=error]{color:#a15953}
+.friend-safety-note{display:flex;gap:8px;padding:9px 13px;background:#fff4d9;color:#725c2f;font-size:10px;line-height:1.5}.friend-safety-note b{flex:0 0 auto}
+.friend-profile-row{display:flex;gap:8px;padding:9px 11px;border-bottom:1px solid rgba(49,72,60,.1);background:#fffefa}
+.friend-profile-row label{display:flex;flex:1;align-items:center;gap:7px;color:#718077;font-size:10px}
+.friend-profile-row input{flex:1;min-width:0;min-height:38px;padding:0 10px;border:1px solid rgba(49,72,60,.14);border-radius:12px;background:#f5f6f2;color:#293a31}
+.friend-profile-row button,.friend-chat-head button,.friend-pair-panel button{min-height:38px;padding:0 12px;border:0;border-radius:12px;background:#e6ebe6;color:#3f574a}
+.friend-main{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:0}
+.friend-main>aside{position:static!important;inset:auto!important;display:block!important;grid-column:1;order:0!important;width:auto!important;height:auto!important;min-height:0;padding:9px!important;overflow-y:auto;transform:none!important;border-right:1px solid rgba(49,72,60,.1);background:#eef0eb!important;box-shadow:none!important}
+.friend-main>aside>button{display:flex;width:100%;gap:8px;align-items:center;margin-bottom:7px;padding:8px;border:0;border-radius:14px;background:transparent;color:#34463c;text-align:left}
+.friend-main>aside>button.is-active{background:#fffefa;box-shadow:0 5px 15px rgba(45,60,51,.07)}
+.friend-main>aside>button>span{display:grid;flex:0 0 36px;width:36px;height:36px;place-items:center;border-radius:50%;background:#6c8e79;color:white}
+.friend-main>aside p{display:grid;gap:2px;margin:0;min-width:0}.friend-main>aside b{overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.friend-main>aside small{color:#7c8981;font-size:9px}
+.friend-main>main{display:grid!important;grid-column:2;order:0!important;grid-template-rows:auto minmax(0,1fr) auto;min-width:0!important;min-height:0!important;padding:0!important;overflow:hidden!important;background:#f7f5ee!important}
+.friend-chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-bottom:1px solid rgba(49,72,60,.1);background:#fffefa}
+.friend-chat-head strong{font-size:14px}.friend-chat-head div{display:flex;gap:5px}.friend-chat-head button{min-height:32px;padding-inline:9px;font-size:10px}.friend-chat-head button:last-child{background:#f4e5e2;color:#925b55}
+.friend-messages{min-height:0;overflow-y:auto;padding:13px}.friend-messages article{display:grid;max-width:80%;margin-bottom:10px}
+.friend-messages article.is-me{justify-items:end;margin-left:auto}.friend-messages article p{margin:0;padding:9px 11px;border-radius:15px;background:white;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.friend-messages article.is-me p{background:#376a52;color:white;border-bottom-right-radius:5px}.friend-messages article.is-friend p{border-bottom-left-radius:5px}
+.friend-messages time{margin-top:3px;color:#8b958f;font-size:8px}
+#friendComposer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:8px max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));border-top:1px solid rgba(49,72,60,.1);background:#fffefa}
+#friendComposer textarea{min-height:42px;max-height:120px;padding:9px 11px;resize:none;border:1px solid rgba(49,72,60,.14);border-radius:14px;background:#fff;color:#293a31;font-size:16px}
+#friendComposer button{min-width:60px;border:0;border-radius:13px;background:#376a52;color:white;font-weight:650}#friendComposer :disabled{opacity:.55}
+.friend-empty{padding:20px 10px;color:#7b8880;font-size:11px;line-height:1.6;text-align:center}
+.friend-pair-panel{position:absolute;z-index:5;inset:0;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));background:#f7f5ee}
+.friend-pair-panel[hidden]{display:none!important}.friend-pair-panel>header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px;background:#f7f5ee}
+.friend-pair-panel>header button{width:38px;padding:0;font-size:20px}.friend-pair-panel details{max-width:640px;margin:10px auto;padding:12px;border:1px solid rgba(49,72,60,.12);border-radius:18px;background:#fffefa}
+.friend-pair-panel summary{margin-bottom:10px;font-weight:650}.friend-pair-panel label{display:grid;gap:6px;margin-top:10px;color:#66746c;font-size:10px}
+.friend-pair-panel textarea{box-sizing:border-box;width:100%;min-height:82px;margin:8px 0;padding:9px;border:1px solid rgba(49,72,60,.14);border-radius:12px;background:#f3f5f1;color:#2c3d34;font-size:10px;overflow-wrap:anywhere}
+
+/* WebCat-18：中文消息列表 + 独立好友聊天页。 */
+.friend-connect-shell{grid-template-rows:auto minmax(0,1fr);background:#f7f8f6}
+.friend-connect-shell>header{z-index:3;background:rgba(255,255,255,.97);box-shadow:0 1px 0 rgba(30,48,38,.08)}
+.friend-connect-shell>header>button:last-child{background:#32705a;color:#fff;font-weight:650}
+.friend-main{grid-template-columns:300px minmax(0,1fr);background:#f1f3f0}
+.friend-main>aside{display:grid!important;grid-template-rows:auto auto minmax(0,1fr);padding:14px!important;background:#fff!important}
+.friend-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border-radius:13px;background:#f0f2f0;color:#7d8881;font-size:11px}
+.friend-search span::before{content:"⌕";margin-right:5px;font-size:18px}.friend-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:#263b30;font:inherit}
+.friend-list-heading{display:flex;align-items:center;justify-content:space-between;padding:16px 4px 9px}.friend-list-heading strong{font-size:13px}.friend-list-heading span{color:#8a948e;font-size:10px}
+#friendContacts{min-height:0;overflow-y:auto}
+#friendContacts>button{display:grid;width:100%;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;margin:0;padding:11px 8px;border:0;border-radius:15px;background:transparent;color:#2c3f34;text-align:left}
+#friendContacts>button+button{border-top:1px solid rgba(40,62,50,.06)}
+#friendContacts>button.is-active{background:#e9f2ed}
+#friendContacts .friend-avatar{position:relative;display:grid;width:46px;height:46px;place-items:center;border-radius:16px;background:linear-gradient(145deg,#5c9078,#376a52);color:#fff;font-size:17px;font-weight:700}
+#friendContacts .friend-avatar i{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#a9b0ac}
+#friendContacts .friend-avatar i.is-online{background:#39b96d}
+#friendContacts p{display:grid;gap:5px;margin:0;min-width:0}#friendContacts p b,#friendContacts p small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#friendContacts p b{font-size:13px}#friendContacts p small{color:#8a948e;font-size:10px}#friendContacts time{align-self:start;padding-top:2px;color:#9da5a0;font-size:9px}
+.friend-main>main{background:#f2f3f1!important}
+.friend-chat-head{display:grid;grid-template-columns:auto 40px minmax(0,1fr) auto;justify-content:normal;padding:9px 14px;background:rgba(255,255,255,.96)}
+.friend-chat-head>button{display:none}.friend-chat-avatar{display:grid;width:40px;height:40px;place-items:center;border-radius:14px;background:#4e8068;color:#fff;font-weight:700}
+.friend-chat-head>div{display:grid;gap:2px;min-width:0}.friend-chat-head>div strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.friend-chat-head>div small{color:#849089;font-size:9px}
+.friend-chat-menu{position:relative}.friend-chat-menu summary{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:#edf0ed;cursor:pointer;list-style:none}.friend-chat-menu summary::-webkit-details-marker{display:none}
+.friend-chat-menu section{position:absolute;z-index:4;right:0;top:44px;display:grid;width:118px;gap:6px;padding:7px;border:1px solid rgba(35,55,44,.08);border-radius:14px;background:#fff;box-shadow:0 12px 35px rgba(35,55,44,.18)}
+.friend-chat-menu button{width:100%;min-height:36px}.friend-chat-menu button:last-child{background:#f8e8e5;color:#9a504c}
+.friend-messages{padding:18px clamp(14px,4vw,40px)}.friend-messages article{max-width:min(76%,560px)}.friend-messages article p{box-shadow:0 1px 5px rgba(43,58,49,.05)}
+
+.moo-pet-figure{position:relative!important;overflow:visible!important}.moo-pet-fire-badge{position:absolute;z-index:4;top:5%;right:3%;display:inline-flex;align-items:center;gap:2px;padding:3px 5px;border:2px solid rgba(255,255,255,.92);border-radius:999px;background:linear-gradient(135deg,#ff7438,#ffb231);color:white;box-shadow:0 4px 12px rgba(174,72,25,.26);pointer-events:none;transform:scale(calc(1 / var(--moo-pet-scale,1)));transform-origin:top right}
+.moo-pet-fire-badge b{font-size:8px}
+.pet-fire-mark{position:relative;display:inline-block;width:12px;height:15px;transform:rotate(45deg);border-radius:70% 18% 62% 45%;background:linear-gradient(135deg,#fff4b4 8%,#ffbe3d 42%,#f15b32 78%);box-shadow:0 1px 3px rgba(130,46,15,.22)}
+.pet-fire-mark>span{position:absolute;right:2px;bottom:2px;width:5px;height:7px;border-radius:70% 18% 62% 45%;background:#fff7d4}
+.pet-fire-mark.is-large{width:22px;height:28px;margin:auto;filter:drop-shadow(0 4px 5px rgba(180,74,28,.2))}
+.pet-growth-root{position:fixed;z-index:1340;inset:0}.pet-growth-root[hidden]{display:none!important}.pet-growth-mask{position:absolute;inset:0;background:rgba(25,34,29,.45);backdrop-filter:blur(8px)}
+.pet-growth-panel{position:absolute;left:50%;bottom:0;box-sizing:border-box;width:min(520px,100%);max-height:calc(var(--visual-viewport-height,100dvh) - 8px);overflow-y:auto;padding:0 14px calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:25px 25px 0 0;background:#fffaf0;color:#3c3a32;box-shadow:0 -20px 55px rgba(38,44,39,.25)}
+.pet-growth-panel>header{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:8px;padding:12px 0 9px;background:rgba(255,250,240,.96)}
+.pet-growth-panel>header button{width:42px;height:42px;border:0;border-radius:14px;background:#f1eadc;color:#5b554b;font-size:28px}.pet-growth-panel>header div{display:grid;gap:2px;text-align:center}
+.pet-growth-panel>header strong{font-size:17px}.pet-growth-panel>header span{color:#8c8375;font-size:9px}.pet-growth-panel>header>i{justify-self:center}
+.pet-growth-hero{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;padding:15px;border-radius:21px;background:linear-gradient(135deg,#fff1d7,#fde0bf)}
+.pet-growth-hero img{width:112px;height:112px;object-fit:contain}.pet-growth-hero div{display:grid;gap:5px}.pet-growth-hero span{color:#966333;font-size:11px}
+.pet-growth-hero strong{font-size:25px}.pet-growth-hero p{margin:0;color:#a15d32;font-size:12px}
+.pet-growth-progress{margin:12px 0;padding:13px;border:1px solid rgba(110,87,57,.1);border-radius:17px;background:white}.pet-growth-progress div{display:flex;justify-content:space-between;font-size:11px}
+.pet-growth-progress progress{width:100%;height:10px;margin-top:8px;accent-color:#ef7b3e}.pet-growth-tasks{padding:13px;border-radius:18px;background:white}
+.pet-growth-tasks h3{margin:0 0 9px;font-size:14px}.pet-growth-tasks>div{display:grid;gap:7px}.pet-growth-tasks>div>div{display:flex;gap:9px;align-items:center;padding:8px;border-radius:12px;background:#f7f3eb}
+.pet-growth-tasks>div>div.is-done{background:#edf5ed}.pet-growth-tasks p{display:grid;gap:2px;margin:0}.pet-growth-tasks b{font-size:11px}.pet-growth-tasks small{color:#8a8277;font-size:9px}
+.pet-growth-note{margin:11px 2px 0;color:#8a8277;font-size:9px;line-height:1.6}body.pet-growth-open{overflow:hidden!important}
+
+@media(max-width:620px){
+  .ai-chat-mode-card>div{grid-template-columns:1fr}
+  .friend-connect-shell{width:100%}.friend-main{display:block;min-height:0}.friend-main>aside{width:100%!important;height:100%!important;border:0}
+  .friend-main>main{display:none!important;width:100%;height:100%}
+  .friend-connect-root.is-chatting .friend-main>aside{display:none!important}
+  .friend-connect-root.is-chatting .friend-main>main{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto}
+  .friend-connect-root.is-chatting .friend-connect-shell>header{display:none}
+  .friend-chat-head{grid-template-columns:38px 38px minmax(0,1fr) auto;padding-top:calc(8px + env(safe-area-inset-top))}
+  .friend-chat-head>button{display:block;width:38px;min-height:38px;padding:0;font-size:26px}
+  .friend-chat-avatar{width:38px;height:38px}.friend-messages{padding:14px 12px}.friend-messages article{max-width:84%}
+  .friend-safety-note{display:grid;gap:2px}
+}

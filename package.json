@@ -1,0 +1,13 @@
+{
+  "name": "shiguang-diary-deepseek-chat",
+  "private": true,
+  "version": "22.0.0",
+  "type": "module",
+  "scripts": {
+    "setup-key": "node scripts/setup-deepseek-key.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

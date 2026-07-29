@@ -1,0 +1,37 @@
+拾光日记 · 7款离线字体清单与许可证
+生成日期：2026-07-27
+
+说明：界面按用户要求显示“宋体、行楷、黑体、隶书、楷体、仿宋、微软雅黑”。
+为保证离线可用并避免直接分发受限制的商业字体文件，项目内使用已随原包存在的可分发字体作为相应风格字体。
+每款字体的许可证原文保留在对应目录。
+WebCat-18 新增的 KaTeX 公式字体与 Marked、DOMPurify、KaTeX 软件许可文件位于 vendor/licenses/。
+
+01. 宋体（离线字体：Noto Serif SC / 思源宋体）
+    路径：assets/fonts/fontsource-noto-serif-sc/
+    许可证：SIL Open Font License 1.1
+
+02. 行楷（离线字体：Ma Shan Zheng / 马善政体）
+    路径：assets/fonts/fontsource-ma-shan-zheng/
+    许可证：SIL Open Font License 1.1
+
+03. 黑体（离线字体：Noto Sans SC / 思源黑体）
+    路径：assets/fonts/fontsource-noto-sans-sc/
+    许可证：SIL Open Font License 1.1
+
+04. 隶书（离线字体：Long Cang / 龙藏体）
+    路径：assets/fonts/fontsource-long-cang/
+    许可证：SIL Open Font License 1.1
+
+05. 楷体（离线字体：LXGW WenKai / 霞鹜文楷）
+    路径：assets/fonts/lxgw-wenkai/
+    许可证原文：assets/fonts/lxgw-wenkai/LICENSE
+
+06. 仿宋（离线字体：ZCOOL XiaoWei / 站酷小薇体）
+    路径：assets/fonts/fontsource-zcool-xiaowei/
+    许可证：SIL Open Font License 1.1
+
+07. 微软雅黑（离线字体：MiSans Normal）
+    路径：assets/fonts/misans/
+    许可证原文：assets/fonts/misans/LICENSE
+
+已删除其余13套字体目录、字体导入和字体选择项；项目的日记、背景、宠物、日历、静音及其他功能保持不变。

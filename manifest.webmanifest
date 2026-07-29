@@ -1,0 +1,20 @@
+{
+  "name": "拾光日记",
+  "short_name": "拾光日记",
+  "description": "无需登录、支持自定义背景、原少女与小狗桌宠，以及全屏 DeepSeek V4 中文流式聊天、键盘修复、紧凑日记编辑与系统语音的沉浸式日记",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#f7f3eb",
+  "theme_color": "#f2f4ef",
+  "icons": [
+    {
+      "src": "assets/app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

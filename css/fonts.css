@@ -1,0 +1,22 @@
+@import url("../assets/fonts/fontsource-noto-serif-sc/400.css");
+@import url("../assets/fonts/fontsource-ma-shan-zheng/400.css");
+@import url("../assets/fonts/fontsource-noto-sans-sc/400.css");
+@import url("../assets/fonts/fontsource-long-cang/400.css");
+@import url("../assets/fonts/lxgw-wenkai/font.css");
+@import url("../assets/fonts/fontsource-zcool-xiaowei/400.css");
+@import url("../assets/fonts/misans/font.css");
+
+:root {
+  --diary-font-title: "Noto Serif SC", system-ui, -apple-system, "PingFang SC", sans-serif;
+  --diary-font-body: "LXGW WenKai", system-ui, -apple-system, "PingFang SC", sans-serif;
+  --diary-font-ui: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", sans-serif;
+  --diary-font-pet: "Ma Shan Zheng", system-ui, -apple-system, "PingFang SC", sans-serif;
+  --diary-font-meta: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+body, button, input, textarea, select { font-family: var(--diary-font-ui); }
+
+#title, #readerTitle, .diary-main h3, .reader-title-copy h1 { font-family: var(--diary-font-title); }
+#content, #readerContent, .diary-main p { font-family: var(--diary-font-body); }
+.pet-speech, .pet-chat-panel { font-family: var(--diary-font-pet); }
+.meta, .day-number, .mood, .tag, input[type="date"] { font-family: var(--diary-font-meta); }

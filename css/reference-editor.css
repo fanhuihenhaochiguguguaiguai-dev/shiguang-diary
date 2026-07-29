@@ -1,0 +1,299 @@
+/* 参考原子笔记的深色信息层级，对拾光日记编辑页做统一视觉重构。 */
+:root {
+  --reference-editor-bg: #050605;
+  --reference-editor-panel: #242522;
+  --reference-editor-panel-soft: #171916;
+  --reference-editor-text: #f2f2ef;
+  --reference-editor-muted: #8d908b;
+  --reference-editor-line: #20221f;
+  --reference-editor-accent: #f2b900;
+  --reference-editor-accent-ink: #161400;
+}
+
+body.focus-writing,
+body.focus-writing #write,
+body.focus-writing #write .editor {
+  background: var(--reference-editor-bg) !important;
+  background-image: none !important;
+  color: var(--reference-editor-text) !important;
+}
+
+body.focus-writing #write .editor {
+  inset: 0;
+  max-width: none;
+  padding: max(18px, env(safe-area-inset-top)) clamp(18px, 5vw, 44px)
+    calc(104px + env(safe-area-inset-bottom)) !important;
+  overflow: hidden;
+}
+
+body.focus-writing .focus-bar {
+  position: relative;
+  z-index: 30;
+  display: grid !important;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding: 4px 0 22px !important;
+}
+
+.editor-back-btn {
+  width: 54px;
+  min-height: 54px;
+  padding: 0;
+  border: 1px solid #363834;
+  border-radius: 13px;
+  background: #2b2c29;
+  color: var(--reference-editor-text);
+  font: inherit;
+  box-shadow: none;
+}
+.editor-back-btn span {
+  display: block;
+  transform: translateY(-1px);
+  font-size: 41px;
+  font-weight: 300;
+  line-height: 1;
+}
+.editor-back-btn:active { background: #3a3b37; transform: scale(.97); }
+
+body.focus-writing .focus-heading {
+  min-width: 0;
+  text-align: left;
+}
+body.focus-writing .focus-heading strong {
+  display: block;
+  overflow: hidden;
+  color: var(--reference-editor-text);
+  font-size: clamp(23px, 5.8vw, 31px);
+  font-weight: 760;
+  line-height: 1.08;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.focus-writing .focus-heading span {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--reference-editor-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.focus-writing .editor-save-state {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  max-width: 118px;
+  min-height: 34px;
+  margin: 0;
+  padding: 7px 10px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--reference-editor-panel-soft);
+  color: #babdb8;
+  font-size: 11px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-note-identity {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: min(900px, 100%);
+  margin: 0 auto 18px;
+}
+.editor-note-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 1px solid #3a3b38;
+  border-radius: 13px;
+  background: #2a2b28;
+  color: var(--reference-editor-accent);
+  font-size: 26px;
+  font-weight: 800;
+}
+.editor-note-copy { min-width: 0; }
+body.focus-writing #write > .editor .editor-note-copy > #title {
+  display: block !important;
+  width: 100%;
+  min-height: 36px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--reference-editor-text) !important;
+  font-size: clamp(24px, 6vw, 34px) !important;
+  font-weight: 760 !important;
+  line-height: 1.18;
+  caret-color: var(--reference-editor-accent) !important;
+}
+body.focus-writing #write > .editor .editor-note-copy > #title::placeholder {
+  color: #747772 !important;
+}
+.editor-note-copy > span {
+  display: block;
+  margin-top: 5px;
+  color: var(--reference-editor-muted);
+  font-size: 12px;
+}
+
+body.focus-writing #write .rich-editor {
+  flex: 1 1 auto;
+  width: min(900px, 100%);
+  min-height: 0;
+  margin: 0 auto !important;
+  padding: 20px 0 128px !important;
+  overflow-y: auto;
+  border: 0 !important;
+  border-top: 1px solid var(--reference-editor-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--reference-editor-text) !important;
+  font-size: clamp(18px, 4.6vw, 22px);
+  line-height: 1.85;
+  caret-color: var(--reference-editor-accent) !important;
+  scrollbar-width: thin;
+  scrollbar-color: #343631 transparent;
+}
+body.focus-writing #write .rich-editor:empty::before {
+  color: #6e716d !important;
+}
+body.focus-writing #write .rich-editor:focus {
+  border-top-color: #333530 !important;
+  box-shadow: none !important;
+}
+body.focus-writing #write .rich-editor p,
+body.focus-writing #write .rich-editor div { margin-block: 0 1em; }
+
+body.focus-writing .editor-word-count {
+  position: fixed;
+  z-index: 42;
+  right: max(22px, calc((100vw - min(900px, 100vw)) / 2 + 22px));
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  min-width: 72px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #171916e8;
+  color: var(--reference-editor-muted);
+  font-size: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.editor-bottom-dock {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: min(520px, calc(100vw - 28px));
+  min-height: 66px;
+  padding: 7px;
+  transform: translateX(-50%);
+  border: 1px solid #292b27;
+  border-radius: 20px;
+  background: #111310ec;
+  box-shadow: 0 12px 34px rgba(0,0,0,.34);
+  backdrop-filter: blur(18px);
+}
+.editor-dock-btn {
+  display: grid;
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 4px;
+  place-items: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #878a85;
+  font: inherit;
+}
+.editor-dock-btn span {
+  font-size: 22px;
+  line-height: 1;
+}
+.editor-dock-btn small {
+  font-size: 11px;
+  line-height: 1;
+}
+.editor-dock-btn:active { background: #242622; color: #d8dad6; }
+.editor-dock-complete {
+  background: var(--reference-editor-accent);
+  color: var(--reference-editor-accent-ink);
+  font-weight: 760;
+}
+.editor-dock-complete:active { background: #dba900; color: #171400; }
+
+/* 更多工具继续作为底部抽屉，但统一为参考页面的深色卡片。 */
+body.focus-writing #write .editor-more-tools {
+  border: 1px solid #3a3c38 !important;
+  background: #252623 !important;
+  color: var(--reference-editor-text) !important;
+  box-shadow: 0 -20px 60px rgba(0,0,0,.48) !important;
+}
+body.focus-writing #write .editor-more-tools > summary {
+  background: #252623 !important;
+  color: var(--reference-editor-text) !important;
+}
+body.focus-writing #write .editor-subsection,
+body.focus-writing #write .format-panel,
+body.focus-writing #write .fieldrow label {
+  background: #1d1f1c;
+  color: #d7d8d5;
+}
+body.focus-writing.editor-tools-open::after { background: rgba(0,0,0,.68) !important; }
+
+/* 图片与正文处于同一黑色内容流。 */
+body.focus-writing #write .inline-image-block {
+  background: #151714;
+  border-radius: 16px;
+}
+body.focus-writing #write .inline-image-block.is-selected {
+  border-color: var(--reference-editor-accent);
+  box-shadow: 0 0 0 3px rgba(242,185,0,.13);
+}
+
+@media (max-width: 620px) {
+  body.focus-writing #write .editor {
+    padding: max(16px, env(safe-area-inset-top)) 18px calc(102px + env(safe-area-inset-bottom)) !important;
+  }
+  body.focus-writing .focus-bar {
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+    gap: 11px;
+    padding-bottom: 19px !important;
+  }
+  .editor-back-btn { width: 50px; min-height: 50px; }
+  body.focus-writing .editor-save-state { max-width: 88px; padding-inline: 8px; }
+  .editor-note-identity { grid-template-columns: 52px minmax(0,1fr); gap: 12px; margin-bottom: 14px; }
+  .editor-note-icon { width: 52px; height: 52px; border-radius: 12px; }
+  body.focus-writing #write .rich-editor { padding-top: 17px !important; }
+  .editor-bottom-dock { width: calc(100vw - 24px); }
+}
+
+@media (max-width: 380px) {
+  body.focus-writing .focus-heading span { display: none; }
+  body.focus-writing .editor-save-state { max-width: 74px; font-size: 10px; }
+  .editor-note-icon { width: 48px; height: 48px; }
+  .editor-note-identity { grid-template-columns: 48px minmax(0,1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-back-btn,
+  .editor-dock-btn { transition: none !important; }
+}

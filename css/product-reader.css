@@ -1,0 +1,98 @@
+.reader-scene {
+  padding-bottom: max(36px, env(safe-area-inset-bottom)) !important;
+  transition: background-color .3s ease, filter .3s ease;
+}
+.reader-paper { padding-bottom: clamp(190px, 25vh, 300px) !important; }
+.reader-title-copy h1.hidden { display: none !important; }
+.reader-title-copy:has(h1.hidden) .reader-meta { margin-top: 0; font-size: 14px; }
+.reader-empty-meta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: #866f65;
+  background: rgba(255,247,237,.62);
+  font-size: 12px;
+}
+.reader-info-panel {
+  position: relative;
+  z-index: 6;
+  width: min(900px, 100%);
+  margin: 14px auto 0;
+  border: 1px solid rgba(255,255,255,.62);
+  border-radius: 18px;
+  background: rgba(255,246,233,.88);
+  color: #5d4740;
+  box-shadow: 0 12px 34px rgba(65,39,28,.15);
+  backdrop-filter: blur(15px);
+}
+.reader-info-panel > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 13px 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.reader-info-panel > summary::-webkit-details-marker { display: none; }
+.reader-info-panel > summary::after { content: "＋"; float: right; color: #ad6d77; }
+.reader-info-panel[open] > summary::after { content: "－"; }
+.reader-info-actions {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+.reader-info-actions button,
+.reader-info-actions .reader-info-chip {
+  min-width: 0;
+  padding: 8px 4px;
+  border-radius: 13px;
+  background: rgba(255,255,255,.44);
+  color: #5d4740;
+  text-align: center;
+}
+.reader-info-actions span,
+.reader-info-actions small { display: block; }
+.reader-info-actions span { font-size: 20px; }
+.reader-info-actions small { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+.reader-pager {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(900px, 100%);
+  margin: 12px auto 0;
+}
+.reader-pager button { min-width: 112px; background: rgba(255,246,233,.86); color: #6a4e47; }
+.reader-pager button:disabled { opacity: .4; cursor: default; }
+
+html[data-reader-theme="rain"] .reader-scene {
+  background-image:
+    linear-gradient(rgba(11,23,36,.58), rgba(8,20,31,.76)),
+    repeating-linear-gradient(105deg, transparent 0 19px, rgba(191,221,238,.16) 20px 21px, transparent 22px 38px),
+    url("../assets/sunset-lake-bg.png") !important;
+  filter: saturate(.58) hue-rotate(155deg) brightness(.72);
+}
+html[data-reader-theme="rain"] .reader-scene::before {
+  opacity: .7 !important;
+  background: linear-gradient(180deg, rgba(4,15,26,.18), rgba(9,22,34,.34)) !important;
+}
+html[data-reader-theme="moon"] .reader-scene {
+  background-image:
+    radial-gradient(circle at 78% 16%, rgba(233,245,220,.50) 0 4%, transparent 10%),
+    linear-gradient(rgba(8,34,28,.42), rgba(6,27,24,.70)),
+    url("../assets/sunset-lake-bg.png") !important;
+  filter: saturate(.72) hue-rotate(70deg) brightness(.68) contrast(1.08);
+}
+html[data-reader-theme="moon"] .reader-scene::before {
+  opacity: .72 !important;
+  background:
+    radial-gradient(circle at 20% 22%, rgba(220,244,223,.16), transparent 24%),
+    linear-gradient(180deg, rgba(4,31,25,.10), rgba(3,24,20,.34)) !important;
+}
+html[data-reader-theme="rain"] .reader-paper,
+html[data-reader-theme="moon"] .reader-paper { filter: none; }

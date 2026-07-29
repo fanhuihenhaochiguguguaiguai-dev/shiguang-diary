@@ -1,0 +1,35 @@
+Android WebView / WebCat 软键盘、沉浸式全屏与联网说明（WebCat-22）
+
+网页层已实现：
+- 监听 window.visualViewport.resize 与 scroll。
+- 支持 navigator.virtualKeyboard.geometrychange（外壳提供时）。
+- 用页面初始高度、布局视口与真实可视高度动态计算 --keyboard-height 和 --keyboard-offset。
+- 同步维护 --visual-viewport-height、width、top、left，避免 WebView 已 resize 时重复上移。
+- 全屏聊天根容器直接跟随 visualViewport；顶部栏、消息列表和输入栏共享剩余高度。
+- 调整日记编辑器底部工具栏、保存区域、背景编辑器和弹窗表单。
+- 输入、选择和多行光标变化时，将当前编辑位置滚动到可视区域。
+- 键盘关闭后恢复偏移和页面状态，不保留写死空白。
+- orientationchange、focus、blur 和输入框增高后都会重新校正光标可见位置。
+- env(safe-area-inset-top/bottom) 已纳入全面屏安全区域计算。
+- 若 AppMint / WebCat 弹出键盘后完全不改变 WebView 或 visualViewport 高度，输入聚焦约 0.46 秒后自动启用比例补偿。
+- 自动补偿默认按屏幕高度 42% 计算，可在聊天齿轮 →“键盘与滚动”调至 30%～60%；键盘收起后立即清除，不留下底部空白。
+- AppMint 收起键盘但输入框仍保持焦点时，新的 resize 事件会主动清除兜底状态；聊天根背景始终铺满屏幕，不再露出首页。
+- 若极少数外壳连收起事件也不发送，兜底模式下输入栏旁会显示“⌄”按钮，可主动恢复完整聊天高度。
+
+Android 外壳建议：
+- AndroidManifest.xml 需要声明 android.permission.INTERNET，否则 DeepSeek 直连无法工作。
+- Activity/页面使用 android:windowSoftInputMode="adjustResize"。
+- 若希望同时隐藏原生状态栏和导航栏，外壳需启用 Android 边缘到边缘/沉浸式窗口，并允许网页 Fullscreen API；纯网页已主动请求 `navigationUI: "hide"`，但不能越过外壳权限强制隐藏系统栏。
+- WebView 应把系统栏设为透明并把安全区信息传给网页；网页会使用 `env(safe-area-inset-*)` 和 visualViewport 避免内容被刘海、手势条遮住。
+- 不要同时在原生层叠加固定键盘高度位移，否则会与 visualViewport 逻辑冲突。
+- WebView 高度变化后应允许 visualViewport 事件立即传入网页。
+- 系统返回键如由外壳拦截，应优先调用网页 window.handleAndroidBackButton()，让全屏聊天和编辑器先处理返回。
+- WebRTC 好友聊天还需要外壳允许网络与点对点连接；部分网络在没有 TURN 中继时无法建立直连。
+
+限制：
+- windowSoftInputMode 属于 Android 原生外壳配置，纯 HTML/JavaScript 无法强制修改。
+- Android 系统状态栏/导航栏是否真正隐藏由 WebCat/AppMint 外壳决定；外壳拒绝全屏时，网页仍保持边缘到边缘布局，但系统栏可能继续可见。
+- 比例补偿只用于外壳不报告真实键盘高度的兜底；若外壳已正确 adjustResize，则自动使用真实高度，不会重复上移。
+- 跨域权限由 WebView 与 DeepSeek 服务共同决定，前端脚本无法强制绕过；失败时应使用后端代理。
+- 不同厂商输入法仍可能存在行为差异，建议在目标 WebCat 外壳和至少一台实体 Android 设备上复测中文候选栏、横屏和浮动键盘。
+- 文件选择时出现的“Select Upload Source / Choose Files / Upload Folder”属于 AppMint/WebCat 原生外壳界面，网页代码不能改写其语言；需要在打包器或 Android 外壳中设置中文语言资源。

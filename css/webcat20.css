@@ -1,0 +1,130 @@
+/* WebCat-20：全屏编辑、可靠返回与聊天能力开关。 */
+html,
+body {
+  min-height: 100%;
+}
+
+body[data-active-view="write"] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+body[data-active-view="write"] .shell,
+body[data-active-view="write"] main {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+body[data-active-view="write"] #write {
+  position: fixed !important;
+  z-index: 1800 !important;
+  top: var(--visual-viewport-top, 0px) !important;
+  left: var(--visual-viewport-left, 0px) !important;
+  width: var(--visual-viewport-width, 100vw) !important;
+  height: var(--visual-viewport-height, 100dvh) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+body[data-active-view="write"] #write .editor {
+  width: 100% !important;
+  max-width: 760px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+}
+
+body[data-active-view="write"] > .moo-pet,
+body[data-active-view="write"] .nav,
+body[data-active-view="write"] .profile-center-root {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body[data-active-view="write"] .focus-bar,
+body[data-active-view="write"] .editor-bottom-dock {
+  z-index: 1850 !important;
+}
+
+body[data-active-view="write"] .editor-back-btn {
+  position: relative !important;
+  z-index: 1860 !important;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ai-chat-capability-bar {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 7px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(40, 63, 51, .09);
+  background: rgba(250, 250, 247, .96);
+  scrollbar-width: none;
+}
+
+.ai-chat-root {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto !important;
+}
+
+.ai-chat-capability-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-chat-capability-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d9dfda;
+  border-radius: 999px;
+  background: #fff;
+  color: #5f6d65;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ai-chat-capability-toggle[aria-pressed="true"] {
+  border-color: #2c7558;
+  background: #e5f2eb;
+  color: #1f6549;
+}
+
+.ai-chat-capability-toggle:disabled {
+  opacity: .45;
+}
+
+.ai-chat-provider-badge {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .ai-chat-capability-bar {
+    padding-block: 4px;
+  }
+  .ai-chat-capability-toggle {
+    min-height: 30px;
+  }
+}

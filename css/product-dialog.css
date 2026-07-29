@@ -1,0 +1,32 @@
+.app-dialog {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8,25,19,.72);
+  backdrop-filter: blur(9px);
+}
+.app-dialog.show { display: flex; }
+.app-dialog-card {
+  width: min(470px,100%);
+  max-height: min(86dvh,720px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(0,0,0,.32);
+}
+.app-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app-dialog-head h2 { margin: 0; font-size: 19px; }
+.app-dialog-body { margin-top: 12px; color: var(--muted); line-height: 1.72; }
+.app-dialog-form { display: grid; gap: 12px; margin-top: 14px; }
+.app-dialog-field { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.app-dialog-field input,
+.app-dialog-field select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+.app-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.dialog-danger { padding: 10px 14px; background: var(--danger-soft); }

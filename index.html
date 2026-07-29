@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/>
+<meta content="#52775b" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="拾光日记" name="application-name"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8787 https://api.deepseek.com https://openrouter.ai https://models.github.ai https://api.github.com https://zh.wikipedia.org https://zh.wikinews.org; object-src 'none'; base-uri 'none'; form-action 'self'">
+<link href="assets/app-icon.png" rel="icon" sizes="1024x1024" type="image/png"/>
+<link href="assets/app-icon.png" rel="apple-touch-icon"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<link href="css/fonts.css" rel="stylesheet"/>
+<title>拾光日记｜本地版</title>
+<link href="css/style.css" rel="stylesheet"/>
+<link href="css/moo-pet.css" rel="stylesheet"/>
+<link href="css/product-tokens.css" rel="stylesheet"/>
+<link href="css/product-home.css" rel="stylesheet"/>
+<link href="css/product-reader.css" rel="stylesheet"/>
+<link href="css/product-editor.css" rel="stylesheet"/>
+<link href="css/product-dialog.css" rel="stylesheet"/>
+<link href="css/product-responsive.css" rel="stylesheet"/>
+<link href="css/vnext.css" rel="stylesheet"/>
+<link href="css/reference-editor.css" rel="stylesheet"/>
+<link href="css/deep-editor-restored.css" rel="stylesheet"/>
+<link href="css/profile-avatar.css" rel="stylesheet"/>
+<link href="css/moo-inspired.css" rel="stylesheet"/>
+<link href="css/profile-center.css" rel="stylesheet"/>
+<link href="vendor/katex/katex.min.css" rel="stylesheet"/>
+<link href="ai-chat/fullscreen-chat.css" rel="stylesheet"/>
+<link href="css/keyboard-viewport.css" rel="stylesheet"/>
+<link href="css/theme-system.css" rel="stylesheet"/>
+<link href="css/advanced-upgrade.css" rel="stylesheet"/>
+<link href="css/mobile-polish.css" rel="stylesheet"/>
+<link href="css/social-pet.css" rel="stylesheet"/>
+<link href="css/webcat20.css" rel="stylesheet"/>
+<link href="css/webcat21.css" rel="stylesheet"/>
+<link href="css/webcat22.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="shell">
+<aside>
+<div class="brand"><img alt="" src="assets/app-icon.png"/><span>拾光日记</span></div>
+<div class="sub">无登录 · 数据只在本机保存</div>
+<nav aria-label="主要导航" class="nav">
+<button class="active" data-view="home">首页</button>
+<button data-view="calendar">日历</button>
+<button aria-label="写日记" class="nav-write-fab" data-view="write" type="button"><span>＋</span><small>写日记</small></button>
+<button data-view="search">搜索</button>
+<button data-view="settings">设置</button>
+</nav>
+<div class="local">无需注册，不上传云端</div>
+</aside>
+<main>
+<section class="view active" id="home">
+<div class="top home-top">
+<div class="home-intro">
+<button aria-label="设置个人头像" class="profile-avatar-button" id="profileAvatarBtn" title="点击设置个人头像" type="button">
+<img alt="我的个人头像" class="profile-avatar-image" hidden id="profileAvatarImage"/>
+<span aria-hidden="true" class="profile-avatar-placeholder" id="profileAvatarPlaceholder">＋</span>
+</button>
+<input accept="image/*" class="hidden" id="profileAvatarFile" type="file"/>
+<div class="hello">
+<h1>今天过得怎么样？</h1>
+<p id="todayText"></p>
+</div>
+</div>
+<button class="primary" id="eventNode001" type="button">+ 写日记</button>
+</div>
+<button aria-label="查看全部日记" class="home-summary" id="homeSummary" type="button">共 0 篇 · 本月 0 天 · 连续 0 天</button>
+<div class="continue-draft-card hidden" id="continueDraftCard">
+<button class="ghost" id="eventNode002" type="button">继续上次草稿</button>
+<span id="draftSavedText">草稿已安全保存在本机</span>
+</div>
+<section aria-label="今日记录入口" class="moo-today-card" id="mooTodayCard">
+<div class="moo-today-date">
+<strong id="mooTodayDay">--</strong>
+<div>
+<span id="mooTodayMonth">--</span>
+<small id="mooTodayWeek">--</small>
+</div>
+</div>
+<div class="moo-today-copy">
+<b id="mooTodayHeadline">留一点时间，写给今天的自己。</b>
+<p id="mooTodaySubcopy">把今天的天气、心情、遇见的人和闪过的念头轻轻记下来。</p>
+<button class="moo-today-write" id="mooTodayWrite" type="button">写下今天</button>
+</div>
+</section>
+<div class="section-title">
+<h2>最近日记</h2>
+<button class="ghost" id="eventNode003" type="button">查看全部</button>
+</div><div class="diary-list" id="recentList"></div><details class="card home-review-panel"><summary>回顾与发现</summary><p class="hint">今日一问、时光记忆和本月趋势集中在这里，默认收起，首页更安静。</p><div class="home-review-content"><div class="card quick-card">
+<div class="question-title">
+<h3>今日一问</h3>
+<button aria-label="关闭今日一问" class="quiet-close" id="eventNode004" type="button">×</button>
+</div>
+<p id="dailyQuestionText">今天有哪一个小瞬间值得记住？</p>
+<button class="ghost" id="eventNode005" type="button">写下答案</button>
+</div><div class="card memory-card" style="margin-top:14px">
+<div class="section-title" style="margin:0 0 8px">
+<h3>时光记忆</h3>
+<button class="ghost" id="eventNode006" type="button">随机翻一篇</button>
+</div>
+<p id="memoryText">让过去的自己，偶尔和今天见一面。</p>
+<div class="memory-grid" id="memoryCards"></div>
+</div><div class="card insight-card" style="margin-top:14px">
+<h3>本月回顾</h3>
+<p id="monthlySummary">写下几篇日记后，这里会出现你的记录节奏。</p>
+<div class="insight-list" id="monthlyInsights"></div>
+<div aria-label="本月心情趋势" class="mood-trend" id="moodTrend"></div>
+</div></div></details>
+</section>
+<section class="view" id="calendar">
+<div class="calhead">
+<button aria-label="上个月" class="ghost" id="eventNode007" type="button">←</button>
+<h2 id="monthTitle"></h2>
+<button aria-label="下个月" class="ghost" id="eventNode008" type="button">→</button>
+</div>
+<div class="calendar" id="calendarGrid"></div>
+<div class="card calendar-month-summary" id="calendarSummary"></div>
+<div class="section-title">
+<h2>当天日记</h2>
+</div>
+<div class="diary-list" id="dayDiaries">
+<p class="empty">点击有标记的日期查看日记</p>
+</div>
+<div class="card timeline-year">
+<div class="section-title" style="margin:0">
+<h2 id="timelineTitle">年度时光轴</h2>
+<button class="ghost" id="eventNode009" type="button">导出回顾</button>
+</div>
+<div id="yearTimeline"></div>
+</div>
+</section>
+<section aria-label="日记阅读页面" class="view diary-reader-view" id="reader">
+<div class="reader-scene">
+<div class="reader-topbar">
+<button aria-label="返回" class="reader-circle-btn" id="eventNode010" type="button">‹</button>
+<div class="reader-date" id="readerDate">今天</div>
+<button class="reader-done-btn" id="eventNode011" type="button">编辑</button>
+</div>
+<article class="reader-paper">
+<div class="reader-title-row">
+<div class="reader-cover-thumb" id="readerCoverIcon">🌅</div>
+<div class="reader-title-copy">
+<h1 class="hidden" id="readerTitle"></h1>
+<div class="reader-meta" id="readerMeta">晴 · 生活日记</div>
+</div>
+<button aria-label="收藏" class="reader-heart" id="readerFavorite" type="button">♡</button>
+</div>
+<div aria-label="日记心情" class="reader-mood-row">
+<span>今天心情：</span>
+<div class="reader-moods" id="readerMoods"></div>
+</div>
+<div class="reader-content-wrap">
+<div class="reader-content" id="readerContent"></div>
+<div class="reader-images" id="readerImages"></div>
+<div class="reader-tags" id="readerTags"></div>
+<div class="reader-empty-actions hidden" id="readerEmptyActions">
+<button class="primary" id="eventNode012" type="button">开始写作</button>
+<button class="ghost" id="eventNode013" type="button">快速记录</button>
+</div>
+</div>
+</article>
+<details aria-label="日记信息" class="reader-info-panel" id="readerInfoPanel">
+<summary id="readerInfoSummary">心情 · 天气 · 标签 · 图片</summary>
+<div class="reader-info-actions">
+<button id="eventNode014" type="button"><span>🖼️</span><small id="readerImageCount">图片 0</small></button>
+<button id="eventNode015" type="button"><span>🏷️</span><small id="readerTagCount">标签 0</small></button>
+<div class="reader-info-chip" role="note"><span>💗</span><small id="readerMoodText">心情</small></div>
+<div class="reader-info-chip" role="note"><span>🌤️</span><small id="readerWeatherText">天气</small></div>
+<button id="petTalkCurrentDiary" type="button"><span>♡</span><small>聊聊这篇</small></button>
+<button id="readerExportSingle" type="button"><span>⇩</span><small>导出本篇</small></button>
+</div>
+</details>
+<div aria-label="上一篇与下一篇" class="reader-pager">
+<button class="ghost" id="readerPrevBtn" type="button">← 上一篇</button>
+<button class="ghost" id="readerNextBtn" type="button">下一篇 →</button>
+</div>
+</div>
+</section>
+<section class="view" id="write">
+<div class="editor">
+<div class="focus-bar">
+<button aria-label="返回" class="editor-back-btn" id="eventNode016" type="button"><span aria-hidden="true">‹</span></button>
+<div class="focus-heading">
+<strong>编辑日记</strong>
+<span id="focusTime">本地保存 · 返回与完成都会保存</span>
+</div>
+<span aria-live="polite" class="editor-save-state" id="saveState">已保存</span>
+</div>
+<h1 class="sr-only" id="editorHeading">写一篇日记</h1>
+<div class="editor-note-identity">
+<div aria-hidden="true" class="editor-note-icon">✎</div>
+<div class="editor-note-copy">
+<input id="title" maxlength="80" placeholder="标题（可不填）" type="text"/>
+<span>私人日记 · 内容仅保存在本机</span>
+</div>
+</div>
+<div aria-multiline="true" class="rich-editor" contenteditable="true" data-placeholder="写下此刻的想法……" id="content" role="textbox"></div>
+<div aria-live="polite" class="editor-word-count" id="wordCount" title="当前日记文字总字数">0 字</div>
+<nav aria-label="编辑页面快捷导航" class="editor-bottom-dock">
+<button class="editor-dock-btn" id="editorHomeBtn" type="button"><span aria-hidden="true">⌂</span><small>首页</small></button>
+<button class="editor-dock-btn" id="editorCalendarBtn" type="button"><span aria-hidden="true">□</span><small>日历</small></button>
+<button aria-label="打开更多编辑功能" class="editor-dock-btn" id="eventNode017" type="button"><span aria-hidden="true">⋯</span><small>更多</small></button>
+<button class="editor-dock-btn editor-dock-complete" id="eventNode018" type="button"><span aria-hidden="true">✓</span><small>完成</small></button>
+</nav>
+<details class="editor-more-tools" id="editorMoreTools"><summary>更多工具</summary><div class="editor-more-body">
+<div class="editor-tools-head"><button class="ghost" id="editorToolsBack" type="button">‹ 返回编辑</button><b>更多功能</b><span>点击功能后可逐层返回</span></div>
+<div aria-label="常用编辑功能" class="editor-tool-shortcuts">
+<button class="ghost" id="eventNode019" type="button">🖼️ 图片</button>
+<button class="ghost" id="eventNode020" type="button">⭐ 贴纸</button>
+<button class="ghost" id="eventNode021" type="button">💗 心情</button>
+<button class="ghost" id="eventNode022" type="button">🌤️ 天气</button>
+<button class="ghost" id="eventNode023" type="button">Aa 字体</button>
+<button class="ghost" id="aiWritingAssistantOpen" type="button">✦ AI写作</button>
+</div>
+<div class="editor-subsection">
+<b>标题装饰</b>
+<div aria-label="常用标题图标" class="title-icon-picker">
+<button id="eventNode024" title="樱花" type="button">🌸</button>
+<button id="eventNode025" title="闪光" type="button">✨</button>
+<button id="eventNode026" title="云朵" type="button">☁️</button>
+<button id="eventNode027" title="月亮" type="button">🌙</button>
+<button id="eventNode028" title="爱心" type="button">💗</button>
+<button id="eventNode029" title="四叶草" type="button">🍀</button>
+</div>
+</div><div class="inline-image-tools"><label class="image-filter-setting">图片样式 <select id="imageFilterMode"><option value="none">保留原色</option><option value="warm">温暖色调</option><option value="mono">黑白</option></select></label><span>图片会插入到当前光标位置；点选图片后可单独删除。</span></div><input accept="image/*" class="hidden" id="imageInput" multiple="" type="file"/><div aria-label="文字排版" class="format-panel">
+<label>字体（7款离线字体）<button class="ghost" id="fontFamily" type="button">选择字体</button>
+</label>
+<label>字号<input id="fontSize" max="40" min="14" type="number" value="20"/></label>
+<label>字距<input id="letterSpacing" max="8" min="0" step=".5" type="number" value="1"/></label>
+<label>行距<input id="lineHeight" max="3" min="1.2" step=".1" type="number" value="1.9"/></label>
+<label>字重<select id="fontWeight"><option value="400">常规</option><option value="500">中等</option><option value="600">半粗</option><option value="700">粗体</option></select></label>
+<label>对齐<select id="textAlign"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label>
+<label>颜色<input id="textColor" type="color" value="#4f4245"/></label>
+<button class="ghost" id="eventNode030" type="button">恢复默认排版</button>
+</div><div aria-label="真实字体选择器" class="font-panel" id="fontPanel">
+<div class="font-panel-head">
+<div>
+<b>选择日记字体</b>
+<small>点击后整篇正文立即切换；返回可继续写日记。</small>
+</div>
+<button class="ghost" id="eventNode031" type="button">‹ 返回</button>
+</div>
+<div class="font-browser-tools">
+<input id="fontSearch" placeholder="搜索字体名称或风格" type="search"/>
+<button class="ghost" id="favoriteFontFilter" type="button">☆ 只看收藏</button>
+</div>
+<div class="recent-fonts" id="recentFonts"></div>
+<div class="font-grid" id="fontGrid"></div>
+</div><div class="ai-panel" id="aiPanel">
+<h3>本地写作回顾</h3>
+<div id="aiContent"></div>
+<div class="ai-note">只在当前设备整理关键词、主题和反思问题，不评价日记好坏，也不进行心理诊断。</div>
+<div class="ai-actions" id="aiActions">
+<button class="primary" id="eventNode032" type="button">保存分析</button>
+<button class="ghost" id="eventNode033" type="button">不保存</button>
+</div>
+</div><div class="fieldrow">
+<label>
+              日期（仅当天）
+              <input aria-label="日记日期，仅允许当天" disabled="" id="date" type="date"/>
+</label>
+<label>
+              日记本
+              <select id="notebook">
+<option value="生活日记">生活日记</option>
+<option value="学习记录">学习记录</option>
+<option value="工作经历">工作经历</option>
+<option value="旅行记录">旅行记录</option>
+<option value="读书笔记">读书笔记</option>
+<option value="私密日记">私密日记</option>
+</select>
+</label>
+<label>
+              天气
+              <select id="weather">
+<option value="">未记录</option>
+<option>晴</option>
+<option>多云</option>
+<option>雨</option>
+<option>阴</option>
+<option>雪</option>
+<option>雾</option>
+<option>风</option>
+</select>
+</label>
+<label>
+              标签（用逗号分开）
+              <input id="tags" maxlength="200" placeholder="生活, 学习" type="text"/>
+</label>
+<label>
+              地点
+              <input id="location" maxlength="100" placeholder="可选，例如：家里" type="text"/>
+</label>
+
+</div><p style="margin:16px 0 8px">今天的心情</p><div class="moods" id="moods"></div><div class="template-bar">
+<button class="ghost" id="eventNode034" type="button">三问模板</button>
+<button class="ghost" id="eventNode035" type="button">感恩记录</button>
+<button class="ghost" id="eventNode036" type="button">复盘模板</button>
+</div><span class="template-note">模板只会填入空白正文，不会覆盖已写内容。</span><div class="actions">
+<button class="ghost" id="eventNode037" type="button">整理本地写作回顾</button>
+<button class="ghost" id="eventNode038" type="button">历史版本</button>
+<button class="ghost" id="favoriteBtn" type="button">☆ 收藏</button>
+<button class="ghost" id="pinBtn" type="button">置顶</button>
+<button class="danger hidden" id="deleteBtn" type="button">
+              删除
+            </button>
+</div></div></details>
+</div>
+</section>
+<section class="view search-simple-view" id="search">
+<div class="search-page-intro">
+<div>
+<h1>全部日记</h1>
+<p>搜索、筛选和回看所有记录，让日记列表更清晰。</p>
+</div>
+<button class="ghost" id="searchBackBtn" type="button">返回</button>
+</div>
+<div class="search-simple-head">
+<label class="search-simple-field" for="query">
+<span class="sr-only">搜索日记</span>
+<input id="query" placeholder="搜索标题、正文、心情、天气、标签或地点" type="search"/>
+</label>
+<button class="ghost" id="eventNode040" type="button">清空</button>
+</div>
+<div class="search-summary-card" id="searchSummary"></div>
+<div aria-label="日记筛选" class="search-filter-chips" id="searchFilters">
+<button class="active" data-action="set-search-filter" data-filter="all" type="button">全部</button>
+<button data-action="set-search-filter" data-filter="recent" type="button">最近修改</button>
+<button data-action="set-search-filter" data-filter="favorite" type="button">已收藏</button>
+<button data-action="set-search-filter" data-filter="pinned" type="button">已置顶</button>
+<button data-action="set-search-filter" data-filter="images" type="button">有图片</button>
+</div><div class="search-advanced-filters">
+<label>按心情<select id="searchMoodFilter"><option value="">全部心情</option></select></label>
+<label>按月份<select id="searchMonthFilter"><option value="">全部月份</option></select></label>
+</div>
+<div class="diary-list search-simple-results" id="searchList"></div>
+</section>
+<section class="view" id="settings">
+<div class="hello">
+<h1>设置</h1>
+<p>所有日记仅保存在这台设备的浏览器中。</p>
+</div>
+<div class="settings setting-stack" style="margin-top:20px">
+<div class="card setting appearance-setting-card" id="appearanceThemeCard">
+<div>
+<b>外观与背景</b><br/>
+<span>内置六套真实主题，也可以分别为首页、阅读页和编辑页导入本地图片</span>
+</div>
+<div class="setting-actions">
+<button class="ghost" id="themeGalleryOpen" type="button">内置主题</button>
+<button class="ghost" id="customBackgroundOpen" type="button">自定义背景</button>
+</div>
+</div>
+<div class="card setting">
+<div>
+<b>导出与备份</b><br/>
+<span>ZIP完整备份与TXT阅读副本</span>
+</div>
+<div class="setting-actions">
+<button class="ghost" id="eventNode041" type="button">ZIP</button>
+<button class="ghost" id="eventNode042" type="button">TXT</button>
+<button class="ghost" id="exportMarkdownBtn" type="button">Markdown</button>
+<button class="ghost" id="exportJsonBtn" type="button">JSON</button>
+</div>
+</div>
+<div class="card setting">
+<div>
+<b>导入备份</b><br/>
+<span>恢复以前导出的日记文件；AppMint 弹出的英文“文件/文件夹”菜单属于外壳系统界面</span>
+</div>
+<label class="ghost">
+              选择文件
+              <input accept=".zip,.json,application/zip,application/json" class="hidden" id="importFile" type="file"/>
+</label>
+</div>
+<div class="card setting">
+<div>
+<b>7款离线字体</b><br/>
+<span id="fontStorageStatus">仅保留7款可用字体，均可离线使用；仅保留标题、正文和界面三类设置</span>
+</div>
+<div class="font-role-settings">
+<label>标题字体<select id="titleFontSetting"></select></label>
+<label>正文字体<select id="bodyFontSetting"></select></label>
+<label>界面字体<select id="uiFontSetting"></select></label>
+<button class="ghost" id="eventNode043" type="button">恢复默认字体</button>
+</div>
+</div>
+<details class="card setting pet-settings-card">
+<summary class="pet-settings-summary">
+<img alt="" src="assets/reader-companion.webp"/>
+<span><b>桌宠与 AI</b><small>聊天、互动、等级与隐私设置</small></span>
+<i aria-hidden="true">›</i>
+</summary>
+<div class="pet-settings-body">
+<section class="pet-setting-section">
+<h3>桌宠显示</h3>
+<div class="pet-setting-grid pet-setting-grid--compact">
+<label><input id="petEnabledSetting" type="checkbox"/> 显示桌宠</label>
+<label><input id="petBubbleSetting" type="checkbox"/> 显示状态提示</label>
+<label><input id="petGreetingSetting" type="checkbox"/> 允许主动问候</label>
+<label>桌宠大小<select id="petSizeSetting"><option value="80">小</option><option value="100">标准</option><option value="115">较大</option><option value="125">大</option></select></label>
+<label>显示位置<select id="petPositionSetting"><option value="br">右下</option><option value="bl">左下</option><option value="tr">右上</option><option value="tl">左上</option></select></label>
+<label><input id="petReduceMotionSetting" type="checkbox"/> 减少动态效果</label>
+</div>
+</section>
+<section class="pet-setting-section">
+<h3>聊天与隐私</h3>
+<div class="pet-setting-grid pet-setting-grid--compact">
+<label><input id="petSaveChatSetting" type="checkbox"/> 保存聊天记录</label>
+<label><input id="petReadCurrentSetting" type="checkbox"/> 允许读取当前日记</label>
+<label><input id="petReadHistorySetting" type="checkbox"/> 允许读取历史日记</label>
+</div>
+</section>
+<section class="pet-setting-section">
+<h3>常用功能</h3>
+<div class="pet-setting-actions">
+<button class="ghost" id="petOpenChatSetting" type="button">打开聊天</button>
+<button class="ghost" id="petLocalChatSetting" type="button">免密聊天</button>
+<button class="ghost" id="petApiSettingsSetting" type="button">在线模型设置</button>
+<button class="ghost" id="friendConnectOpen" type="button">好友消息</button>
+<button class="ghost" id="petGrowthOpen" type="button">小火伴等级</button>
+<button class="ghost" id="petClearChatSetting" type="button">清空聊天记录</button>
+<button class="ghost" id="eventNode044" type="button">恢复默认</button>
+</div>
+</section>
+</div>
+</details>
+<div class="card setting friend-setting-card">
+<div>
+<b>好友与点对点聊天</b><br/>
+<span>与认识的朋友交换连接码后实时聊天；记录只保存在双方手机，不支持离线收消息</span>
+</div>
+<button class="ghost" id="friendConnectOpenSecondary" type="button">打开好友消息</button>
+</div>
+<div class="card setting">
+<div>
+<b>自定义应用头像</b><br/>
+<span>头像文件会保存在当前设备</span>
+</div>
+<label class="ghost">选择图片<input accept="image/*" class="hidden" id="avatarFile" type="file"/></label>
+</div>
+
+<div class="card setting">
+<div>
+<b>日记本封面</b><br/>
+<span>为某个日记本选择专属图标和颜色</span>
+</div>
+<button class="ghost" id="eventNode048" type="button">自定义</button>
+</div>
+<div class="card" style="padding:16px">
+<div class="section-title" style="margin:0">
+<div><b>回收站</b><div class="hint">删除后保留 7 天，可恢复或彻底删除</div></div>
+<button class="ghost" id="eventNode049" type="button">清理过期</button>
+</div>
+<div class="trash-list" id="trashList"></div>
+</div>
+<details class="card more-settings">
+<summary>更多设置</summary>
+<p class="hint">低频工具集中放在这里，避免主设置页面拥挤。</p>
+<div class="setting-actions">
+<button class="ghost" id="eventNode050" type="button">打印为 PDF</button>
+
+<button class="danger" id="eventNode051" type="button">清空本机数据</button>
+</div>
+</details>
+<details class="card more-settings diagnostics-card">
+<summary>数据与运行检查</summary>
+<p class="hint">查看本机日记、图片、历史版本和存储占用；也可以恢复最近一次自动安全快照。</p>
+<div class="setting-actions">
+<button class="ghost" id="eventNode052" type="button">查看诊断</button>
+<button class="ghost" id="eventNode053" type="button">恢复安全快照</button>
+<button class="ghost" id="eventNode054" type="button">预览桌宠动作</button>
+<button class="ghost" id="diaryInsightsOpen" type="button">日记洞察与智能搜索</button>
+</div>
+</details></div>
+</section>
+</main>
+</div>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+<div aria-labelledby="utilityModalTitle" aria-modal="true" class="utility-modal" id="utilityModal" role="dialog">
+<div class="utility-modal-card">
+<div class="utility-modal-head">
+<h2 id="utilityModalTitle">信息</h2>
+<button aria-label="关闭" class="ghost" id="eventNode055" type="button">×</button>
+</div>
+<div class="utility-modal-content" id="utilityModalContent"></div>
+</div>
+</div><div aria-labelledby="appDialogTitle" aria-modal="true" class="app-dialog" id="appDialog" role="dialog">
+<div class="app-dialog-card">
+<div class="app-dialog-head"><h2 id="appDialogTitle">拾光日记</h2><button aria-label="关闭" class="ghost" id="appDialogClose" type="button">×</button></div>
+<div class="app-dialog-body" id="appDialogBody"></div>
+<div class="app-dialog-form" id="appDialogForm"></div>
+<div class="app-dialog-actions" id="appDialogActions"></div>
+</div>
+</div>
+<script src="js/dialog-service.js"></script>
+<script src="js/backup-service.js"></script>
+<script src="js/storage-manager.js"></script>
+<script src="js/font-manager.js"></script>
+<script src="js/moo-pet.js"></script>
+<script src="js/pet-streak.js"></script>
+<script src="js/app.js"></script>
+<script src="js/moo-ui.js"></script>
+<script src="js/keyboard-viewport.js"></script>
+<script src="js/immersive-mode.js"></script>
+<script src="js/theme-manager.js"></script>
+<script src="js/profile-center.js"></script>
+<script src="js/memory-service.js"></script>
+<script src="js/voice-service.js"></script>
+<script src="js/friend-connect.js"></script>
+<script src="js/background-manager.js"></script>
+<script src="js/diary-insights.js"></script>
+<script src="js/ai-writing-assistant.js"></script>
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/chat-markdown-renderer.js"></script>
+<script src="js/web-knowledge-search.js"></script>
+<script src="ai-chat/conversation-store.js"></script>
+<script src="ai-chat/deepseek-api-client.js"></script>
+<script src="js/local-chat-engine.js"></script>
+<script src="ai-chat/fullscreen-chat.js"></script>
+<script src="js/event-bindings.js"></script>
+</body>
+</html>

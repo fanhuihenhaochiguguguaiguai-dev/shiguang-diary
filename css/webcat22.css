@@ -1,0 +1,214 @@
+/* WebCat-22：更多功能可滚动 + 阅读/编辑边缘到边缘沉浸式布局 */
+
+:root {
+  --immersive-width: var(--visual-viewport-width, 100vw);
+  --immersive-height: var(--visual-viewport-height, 100dvh);
+  --immersive-top: var(--visual-viewport-top, 0px);
+  --immersive-left: var(--visual-viewport-left, 0px);
+}
+
+html.immersive-view,
+body.immersive-view {
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* 阅读和编辑都直接占用 visualViewport，背景铺到屏幕边缘。 */
+body[data-active-view="reader"] .shell,
+body[data-active-view="reader"] main,
+body[data-active-view="write"] .shell,
+body[data-active-view="write"] main {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+body[data-active-view="reader"] #reader,
+body[data-active-view="write"] #write {
+  position: fixed !important;
+  z-index: 1800 !important;
+  top: var(--immersive-top) !important;
+  left: var(--immersive-left) !important;
+  width: var(--immersive-width) !important;
+  height: var(--immersive-height) !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+body[data-active-view="reader"] #reader .reader-scene {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+body[data-active-view="reader"] #reader .reader-topbar,
+body[data-active-view="reader"] #reader .reader-paper,
+body[data-active-view="reader"] #reader .reader-info-panel,
+body[data-active-view="reader"] #reader .reader-pager {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+body[data-active-view="reader"] #reader .reader-topbar {
+  top: 0 !important;
+  margin: 0 0 8px !important;
+  border-radius: 18px !important;
+}
+
+body[data-active-view="reader"] #reader .reader-paper {
+  min-height: calc(100% - 68px) !important;
+  margin: 0 !important;
+  border-radius: 22px !important;
+}
+
+body[data-active-view="write"] #write .editor {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    calc(82px + env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left)) !important;
+  overflow: hidden !important;
+}
+
+body[data-active-view="write"] #write .focus-bar {
+  flex: 0 0 auto !important;
+  top: 0 !important;
+  margin-bottom: 8px !important;
+}
+
+body[data-active-view="write"] #write .editor-note-identity {
+  flex: 0 0 auto !important;
+  padding-block: 11px !important;
+}
+
+body[data-active-view="write"] #write .rich-editor {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* 打开更多功能时，底部编辑导航自动收纳，给抽屉让出完整操作空间。 */
+body.focus-writing.editor-tools-open #write .editor-bottom-dock,
+body.focus-writing.editor-tools-open #write .editor-word-count {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.focus-writing #write .editor-more-tools[open] {
+  display: flex !important;
+  flex-direction: column !important;
+  left: max(8px, env(safe-area-inset-left)) !important;
+  right: max(8px, env(safe-area-inset-right)) !important;
+  bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: min(
+    72dvh,
+    calc(var(--immersive-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)
+  ) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  transform: translateY(110%) !important;
+  border-radius: 28px !important;
+  contain: layout paint;
+}
+
+body.focus-writing.editor-tools-open #write .editor-more-tools[open] {
+  transform: translateY(0) !important;
+}
+
+body.focus-writing #write .editor-more-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding:
+    14px
+    16px
+    calc(26px + env(safe-area-inset-bottom)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(45, 105, 83, .55) transparent;
+}
+
+body.focus-writing #write .editor-more-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+body.focus-writing #write .editor-more-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(45, 105, 83, .55);
+}
+
+body.focus-writing #write .editor-tools-head {
+  position: sticky;
+  z-index: 4;
+  top: -14px;
+  margin: -14px -16px 14px !important;
+  padding: 14px 16px 10px;
+  background: rgba(247, 247, 242, .97);
+  box-shadow: 0 8px 14px rgba(24, 55, 44, .05);
+  backdrop-filter: blur(12px);
+}
+
+body.focus-writing #write .editor-tool-shortcuts {
+  padding-bottom: 4px;
+}
+
+@media (orientation: landscape), (max-height: 620px) {
+  body.focus-writing #write .editor-more-tools[open] {
+    max-height: calc(
+      var(--immersive-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px
+    ) !important;
+  }
+
+  body[data-active-view="write"] #write .editor {
+    padding-top: max(4px, env(safe-area-inset-top)) !important;
+  }
+
+  body[data-active-view="write"] #write .focus-bar {
+    min-height: 48px !important;
+  }
+
+  body[data-active-view="reader"] #reader .reader-scene {
+    padding-top: max(4px, env(safe-area-inset-top)) !important;
+  }
+}

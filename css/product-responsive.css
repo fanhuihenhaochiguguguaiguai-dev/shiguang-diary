@@ -1,0 +1,26 @@
+@media (max-width: 720px) {
+  .nav { grid-template-columns: repeat(5,1fr) !important; align-items: center; }
+  .nav-write-fab {
+    width: 58px;
+    height: 58px;
+    justify-self: center;
+    margin-top: -20px;
+    border: 4px solid color-mix(in srgb, var(--card) 88%, transparent);
+    border-radius: 50% !important;
+    padding: 6px !important;
+  }
+  .nav-write-fab small { font-size: 9px; }
+  .continue-draft-card { align-items: flex-start; flex-direction: column; }
+  .reader-info-actions { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .reader-pager button { flex: 1; min-width: 0; }
+  .editor-tool-shortcuts { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  body.focus-writing #write .rich-editor { padding: 20px 18px 78px !important; border-radius: 25px !important; }
+}
+@media (max-width: 420px) {
+  .reader-info-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .top { align-items: center; }
+  .hello h1 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.focus-writing #write .editor-more-tools { transition-duration: .01ms !important; }
+}

@@ -1,0 +1,44 @@
+:root {
+  --keyboard-height: 0px;
+  --keyboard-offset: 0px;
+  --visual-viewport-height: 100dvh;
+  --visual-viewport-width: 100vw;
+  --visual-viewport-top: 0px;
+  --visual-viewport-left: 0px;
+}
+
+html { scroll-padding-bottom: calc(110px + var(--keyboard-offset)); }
+body { min-height: 100dvh; }
+input,textarea,select,[contenteditable="true"] {
+  scroll-margin-top: 82px;
+  scroll-margin-bottom: calc(112px + var(--keyboard-offset));
+}
+
+body.keyboard-open.focus-writing #write .editor {
+  padding-bottom: calc(96px + var(--keyboard-offset)) !important;
+}
+body.keyboard-open.focus-writing .focus-bar {
+  top: calc(var(--visual-viewport-top) + max(4px,env(safe-area-inset-top))) !important;
+}
+body.keyboard-open .editor-bottom-dock {
+  bottom: calc(max(20px,env(safe-area-inset-bottom)) + var(--keyboard-offset)) !important;
+}
+body.keyboard-open .editor-word-count {
+  bottom: calc(95px + env(safe-area-inset-bottom) + var(--keyboard-offset)) !important;
+}
+body.keyboard-open .rich-editor {
+  min-height: max(220px,calc(var(--visual-viewport-height) - 250px)) !important;
+  padding-bottom: 112px !important;
+  scroll-margin-bottom: calc(118px + var(--keyboard-offset));
+}
+body.keyboard-open .profile-form-card,
+body.keyboard-open .app-dialog-card,
+body.keyboard-open .utility-modal-card {
+  max-height: calc(var(--visual-viewport-height) - 18px) !important;
+  overflow: auto;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  body.keyboard-open .editor-bottom-dock { height: 56px !important; }
+  body.keyboard-open .rich-editor { min-height: max(150px,calc(var(--visual-viewport-height) - 185px)) !important; }
+}

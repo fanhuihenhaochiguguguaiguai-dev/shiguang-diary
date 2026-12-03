@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/>
 <meta content="#52775b" name="theme-color"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
@@ -13,7 +13,7 @@
 <link href="assets/app-icon.png" rel="apple-touch-icon"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link href="css/fonts.css" rel="stylesheet"/>
-<title>拾光日记｜本地版</title>
+<title>拾光日记｜WebCat-23</title>
 <link href="css/style.css" rel="stylesheet"/>
 <link href="css/moo-pet.css" rel="stylesheet"/>
 <link href="css/product-tokens.css" rel="stylesheet"/>
@@ -38,6 +38,7 @@
 <link href="css/webcat20.css" rel="stylesheet"/>
 <link href="css/webcat21.css" rel="stylesheet"/>
 <link href="css/webcat22.css" rel="stylesheet"/>
+<link href="css/webcat23.css" rel="stylesheet"/>
 </head>
 <body>
 <div class="shell">
@@ -71,8 +72,8 @@
 </div>
 <button aria-label="查看全部日记" class="home-summary" id="homeSummary" type="button">共 0 篇 · 本月 0 天 · 连续 0 天</button>
 <div class="continue-draft-card hidden" id="continueDraftCard">
-<button class="ghost" id="eventNode002" type="button">继续上次草稿</button>
-<span id="draftSavedText">草稿已安全保存在本机</span>
+<div class="draft-resume-copy"><strong id="draftPreviewTitle">未完成的日记</strong><span id="draftSavedText">草稿保存在本机</span></div>
+<button class="ghost" id="eventNode002" type="button">继续写</button>
 </div>
 <section aria-label="今日记录入口" class="moo-today-card" id="mooTodayCard">
 <div class="moo-today-date">
@@ -118,6 +119,7 @@
 <h2 id="monthTitle"></h2>
 <button aria-label="下个月" class="ghost" id="eventNode008" type="button">→</button>
 </div>
+<div class="calendar-jump"><label>跳到月份 <input id="calendarJumpMonth" type="month"/></label><button class="ghost" id="calendarToday" type="button">回到今天</button></div>
 <div class="calendar" id="calendarGrid"></div>
 <div class="card calendar-month-summary" id="calendarSummary"></div>
 <div class="section-title">
@@ -195,11 +197,11 @@
 <div class="editor-note-identity">
 <div aria-hidden="true" class="editor-note-icon">✎</div>
 <div class="editor-note-copy">
-<input id="title" maxlength="80" placeholder="标题（可不填）" type="text"/>
+<input aria-label="日记标题" id="title" maxlength="80" placeholder="标题（可不填）" type="text"/>
 <span>私人日记 · 内容仅保存在本机</span>
 </div>
 </div>
-<div aria-multiline="true" class="rich-editor" contenteditable="true" data-placeholder="写下此刻的想法……" id="content" role="textbox"></div>
+<div aria-label="日记正文" aria-multiline="true" class="rich-editor" contenteditable="true" data-placeholder="写下此刻的想法……" id="content" role="textbox"></div>
 <div aria-live="polite" class="editor-word-count" id="wordCount" title="当前日记文字总字数">0 字</div>
 <nav aria-label="编辑页面快捷导航" class="editor-bottom-dock">
 <button class="editor-dock-btn" id="editorHomeBtn" type="button"><span aria-hidden="true">⌂</span><small>首页</small></button>
@@ -316,14 +318,14 @@
 <div class="search-page-intro">
 <div>
 <h1>全部日记</h1>
-<p>搜索、筛选和回看所有记录，让日记列表更清晰。</p>
+<p>可以按日记本、日期或多个关键词查找记录。</p>
 </div>
 <button class="ghost" id="searchBackBtn" type="button">返回</button>
 </div>
 <div class="search-simple-head">
 <label class="search-simple-field" for="query">
 <span class="sr-only">搜索日记</span>
-<input id="query" placeholder="搜索标题、正文、心情、天气、标签或地点" type="search"/>
+<input id="query" placeholder="多个关键词可用空格分隔" type="search" enterkeyhint="search"/>
 </label>
 <button class="ghost" id="eventNode040" type="button">清空</button>
 </div>
@@ -334,16 +336,26 @@
 <button data-action="set-search-filter" data-filter="favorite" type="button">已收藏</button>
 <button data-action="set-search-filter" data-filter="pinned" type="button">已置顶</button>
 <button data-action="set-search-filter" data-filter="images" type="button">有图片</button>
-</div><div class="search-advanced-filters">
-<label>按心情<select id="searchMoodFilter"><option value="">全部心情</option></select></label>
-<label>按月份<select id="searchMonthFilter"><option value="">全部月份</option></select></label>
 </div>
+<details class="archive-options" id="archiveOptions">
+<summary>筛选与排序 <span id="archiveFilterHint"></span></summary>
+<div class="archive-options-grid">
+<label>日记本<select id="searchNotebookFilter"><option value="">全部日记本</option></select></label>
+<label>心情<select id="searchMoodFilter"><option value="">全部心情</option></select></label>
+<label>月份<select id="searchMonthFilter"><option value="">全部月份</option></select></label>
+<label>开始日期<input id="searchDateFrom" type="date"/></label>
+<label>结束日期<input id="searchDateTo" type="date"/></label>
+<label>排序<select id="searchSort"><option value="newest">最新记录</option><option value="oldest">最早记录</option><option value="updated">最近修改</option></select></label>
+</div>
+</details>
+<div class="archive-results-toolbar"><p class="archive-view-status" id="archiveStatus" role="status"></p><button class="ghost" id="archiveExport" type="button" hidden>导出筛选结果</button></div>
 <div class="diary-list search-simple-results" id="searchList"></div>
+<div class="archive-more" id="archiveMore" hidden><button class="ghost" id="archiveLoadMore" type="button">显示更多日记</button></div>
 </section>
 <section class="view" id="settings">
 <div class="hello">
 <h1>设置</h1>
-<p>所有日记仅保存在这台设备的浏览器中。</p>
+<p>WebCat-23 · 日记保存在这台设备的浏览器中。</p>
 </div>
 <div class="settings setting-stack" style="margin-top:20px">
 <div class="card setting appearance-setting-card" id="appearanceThemeCard">
@@ -504,6 +516,7 @@
 <script src="js/font-manager.js"></script>
 <script src="js/moo-pet.js"></script>
 <script src="js/pet-streak.js"></script>
+<script src="js/diary-search.js"></script>
 <script src="js/app.js"></script>
 <script src="js/moo-ui.js"></script>
 <script src="js/keyboard-viewport.js"></script>

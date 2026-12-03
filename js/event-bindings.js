@@ -75,10 +75,29 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("favoriteBtn")?.addEventListener("click", function(event) { toggleCurrentFlag('isFavorite') });
   document.getElementById("pinBtn")?.addEventListener("click", function(event) { toggleCurrentFlag('isPinned') });
   document.getElementById("deleteBtn")?.addEventListener("click", function(event) { removeCurrent() });
-  document.getElementById("query")?.addEventListener("input", function(event) { renderSearch() });
-  document.getElementById("searchMoodFilter")?.addEventListener("change", function(event) { renderSearch() });
-  document.getElementById("searchMonthFilter")?.addEventListener("change", function(event) { renderSearch() });
-  document.getElementById("eventNode040")?.addEventListener("click", function(event) { clearSearch() });
+  const query = document.getElementById("query");
+  query?.addEventListener("input", event => { if (!event.isComposing) scheduleSearch(); });
+  query?.addEventListener("compositionend", scheduleSearch);
+  query?.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) renderSearch();
+  });
+  Object.entries(archiveFilters).forEach(([name,id]) => {
+    document.getElementById(id)?.addEventListener("change", () => {
+      if (name === "sort" && searchFilter === "recent") searchFilter = "all";
+      renderSearch();
+    });
+  });
+  document.getElementById("eventNode040")?.addEventListener("click", () => clearSearch());
+  document.getElementById("archiveLoadMore")?.addEventListener("click", () => renderArchivePage(true));
+  document.getElementById("archiveExport")?.addEventListener("click", exportArchiveResults);
+  document.getElementById("calendarJumpMonth")?.addEventListener("change", event => jumpCalendar(event.target.value));
+  document.getElementById("calendarToday")?.addEventListener("click", () => {
+    const today = localDateKey();
+    jumpCalendar(today.slice(0,7), today);
+  });
+  document.getElementById("searchList")?.addEventListener("click", event => {
+    if (event.target.closest('[data-action="reset-archive"]')) clearSearch();
+  });
   document.getElementById("appearanceModeSetting")?.addEventListener("change", function(event) { setAppearanceMode(this.value) });
   document.getElementById("eventNode041")?.addEventListener("click", function(event) { exportData() });
   document.getElementById("eventNode042")?.addEventListener("click", function(event) { exportTXT() });

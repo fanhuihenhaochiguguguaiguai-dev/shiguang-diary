@@ -1,0 +1,2 @@
+# Keep historical bundles in Git, without nesting them in new source archives.
+/*.zip export-ignore

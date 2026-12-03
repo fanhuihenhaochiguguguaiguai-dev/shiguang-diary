@@ -29,6 +29,15 @@ let toastTimer = null;
 let favoritesOnly = false;
 let collectionScope = "all";
 let searchFilter = "all";
+let searchTimer = null;
+let archiveRows = [];
+let archiveWords = [];
+let archiveShown = 0;
+let archiveScroll = 0;
+const archiveFilters = {
+  mood: "searchMoodFilter", notebook: "searchNotebookFilter", month: "searchMonthFilter",
+  from: "searchDateFrom", to: "searchDateTo", sort: "searchSort"
+};
 let draftStartedAt = null;
 let lastConfirmedSignature = "";
 let pendingAIAnalysis = null;
@@ -221,11 +230,12 @@ function diaryDialogName(diary = {}) {
 
 function highlightText(value, query) {
   const text = String(value || "");
-  const term = String(query || "").trim();
-  if (!term) return esc(text);
-  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const matcher = new RegExp(`(${escaped})`, "ig");
-  return text.split(matcher).map(part => part.toLowerCase() === term.toLowerCase()
+  const words = (Array.isArray(query) ? query : [typeof query === "string" ? query.trim() : ""]).filter(Boolean);
+  if (!words.length) return esc(text);
+  const escaped = words.slice().sort((a,b) => b.length - a.length)
+    .map(term => term.replace(/[.*+?${}()|[\]\\]/g, "\\$&"));
+  const matcher = new RegExp("(" + escaped.join("|") + ")", "igu");
+  return text.split(matcher).map((part,index) => index % 2
     ? `<mark class="search-mark">${esc(part)}</mark>`
     : esc(part)).join("");
 }
@@ -320,17 +330,18 @@ function normalizeDiary(diary = {}) {
 
 function persist() {
   try {
-    const nextValue = JSON.stringify(diaries);
-    const previousValue = localStorage.getItem(KEY);
-    if (previousValue && previousValue !== nextValue) {
-      localStorage.setItem(RECOVERY_KEY, previousValue);
+    if (window.StorageManager) {
+      window.StorageManager.writeDiaries(diaries);
+    } else {
+      const next = JSON.stringify(diaries);
+      const previous = localStorage.getItem(KEY);
+      if (previous && previous !== next) localStorage.setItem(RECOVERY_KEY, previous);
+      localStorage.setItem(KEY, next);
     }
-    window.StorageManager?.writeDiaries(diaries);
-    if (!window.StorageManager) localStorage.setItem(KEY, nextValue);
     return true;
   } catch (error) {
     console.error("保存日记失败：", error);
-    notify("保存失败：已保留当前草稿和上一次安全快照");
+    notify("日记未能写入，请检查本机存储空间");
     return false;
   }
 }
@@ -391,6 +402,8 @@ function niceDate(dateString) {
 
 function showView(id, options = {}) {
   const previousView = document.querySelector(".view.active")?.id || "home";
+  if (previousView === "search" && id === "reader") archiveScroll = window.scrollY || 0;
+  const returnToArchive = id === "search" && previousView === "reader";
   document.body.dataset.activeView = id;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) themeMeta.setAttribute("content", id === "write" ? "#0e261f" : "#f2f4ef");
@@ -413,7 +426,7 @@ function showView(id, options = {}) {
 
   if (id === "home") renderHome();
   if (id === "calendar") renderCalendar();
-  if (id === "search") renderSearch();
+  if (id === "search") renderSearch({ preserve: returnToArchive });
   if (id === "settings") {
     updateThemeButton();
     renderTrash();
@@ -421,7 +434,10 @@ function showView(id, options = {}) {
   }
 
   window.PetManager?.onViewChange(id);
-  window.scrollTo({ top: 0, behavior: options.instant ? "auto" : "smooth" });
+  window.scrollTo({
+    top: returnToArchive ? archiveScroll : 0,
+    behavior: returnToArchive || options.instant || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth"
+  });
   window.dispatchEvent(new CustomEvent("shiguang:view-change", {
     detail: { view: id, previousView }
   }));
@@ -655,28 +671,15 @@ function toggleFocusMode() {
   $("content")?.focus();
 }
 
-function captureEditorExitSnapshot() {
-  clearTimeout(autosaveTimer);
-  autosaveTimer = null;
-  let data = null;
-  try {
-    data = getEditorData();
-    const hasContent = Boolean(data.title.trim() || data.content.trim() || data.contentHtml.trim());
-    if (hasContent) {
-      const draft = { ...data };
-          draft.editingDiaryId = currentId || "";
-      draft.savedAt = new Date().toISOString();
-      localStorage.setItem(DRAFT, JSON.stringify(draft));
-    }
-    return { data, hasContent };
-  } catch (error) {
-    console.error("退出编辑前同步内容失败：", error);
-    return { data: null, hasContent: false, error };
-  }
+function hasDiaryContent(data) {
+  return Boolean(data && (String(data.title || "").trim() || String(data.content || "").trim() || data.images?.length));
 }
 
-function delayResult(milliseconds, value) {
-  return new Promise(resolve => window.setTimeout(() => resolve(value), milliseconds));
+function captureEditorExitSnapshot() {
+  const data = getEditorData();
+  const hasContent = hasDiaryContent(data);
+  const draftSaved = hasContent && saveDraftNow(false, data);
+  return { hasContent, draftSaved };
 }
 
 function setEditorExitBusy(busy) {
@@ -689,33 +692,23 @@ function setEditorExitBusy(busy) {
 }
 
 async function persistEditorForExit(snapshot) {
-  if (!snapshot?.hasContent) {
+  if (!snapshot.hasContent) {
     if (!currentId) localStorage.removeItem(DRAFT);
     editorDirty = false;
-    return { saved: false, savedId: currentId || null, empty: true };
+    return { savedId: currentId || null, mayLeave: true };
   }
-
   try {
-    const outcome = await Promise.race([
-      Promise.resolve(saveDiary(false))
-        .then(saved => ({ type: "saved", saved: Boolean(saved) }))
-        .catch(error => ({ type: "error", error })),
-      delayResult(1800, { type: "timeout" })
-    ]);
-
-    if (outcome.type === "saved" && outcome.saved) {
-      return { saved: true, savedId: currentId || null };
-    }
-    if (outcome.type === "error") {
-      console.error("退出编辑时保存失败，已保留本地草稿：", outcome.error);
-    } else if (outcome.type === "timeout") {
-      console.warn("退出编辑时保存超时，已先退出并保留本地草稿");
-    }
+    if (await saveDiary(false)) return { savedId: currentId || null, mayLeave: true };
   } catch (error) {
-    console.error("退出编辑时保存异常，已保留本地草稿：", error);
+    console.error("退出编辑时保存失败：", error);
   }
-
-  return { saved: false, savedId: currentId || null };
+  if (snapshot.draftSaved) {
+    editorDirty = false;
+    notify("日记未写入，已保存为本地草稿");
+    return { savedId: currentId || null, mayLeave: true };
+  }
+  notify("日记和草稿都未写入，内容仍在编辑器中");
+  return { savedId: currentId || null, mayLeave: false };
 }
 
 async function routeAfterEditorExit(target, savedId) {
@@ -753,17 +746,14 @@ async function exitEditorReliably(target = "reader") {
       if (activeElement && typeof activeElement.blur === "function") activeElement.blur();
       const snapshot = captureEditorExitSnapshot();
       const result = await persistEditorForExit(snapshot);
+      if (!result.mayLeave) return false;
       const resultingView = await routeAfterEditorExit(target, result.savedId);
       history.replaceState({ view: resultingView }, "", `#${resultingView}`);
       return true;
     } catch (error) {
-      console.error("退出编辑页发生异常，已执行强制退出：", error);
-      const fallbackTarget = target === "calendar" ? "calendar" : "home";
-      window.PetManager?.leaveEditorMode();
-      showView(fallbackTarget, { fromHistory: true, instant: true });
-      history.replaceState({ view: fallbackTarget }, "", `#${fallbackTarget}`);
-      notify("已退出编辑页，未完成内容保留在本地草稿中");
-      return true;
+      console.error("退出编辑页发生异常：", error);
+      notify("未能完成保存，请检查后重试");
+      return false;
     } finally {
       setEditorExitBusy(false);
       suppressHistoryWrite = previousSuppress;
@@ -877,6 +867,7 @@ function diaryItem(diary, highlightQuery = "") {
   const text = String(diary.content || "")
     .replace(/\s+/g, " ")
     .trim();
+  const preview = window.DiarySearch.snippet(text, Array.isArray(highlightQuery) ? highlightQuery : []);
   const cover = getDiaryCover(diary);
 
   const emoji = diary.mood
@@ -905,8 +896,7 @@ function diaryItem(diary, highlightQuery = "") {
           ${emoji ? `<small>${emoji}</small>` : ""}
         </h3>
         <p>
-          ${highlightText(text.slice(0, 110), highlightQuery) || "（还没有正文）"}
-          ${text.length > 110 ? "…" : ""}
+          ${highlightText(preview, highlightQuery) || "（还没有正文）"}
         </p>
         <div class="meta">
           ${niceDate(diary.date)} · ${esc(diary.weather || "未记录天气")}
@@ -1373,14 +1363,16 @@ function renderHome() {
   });
 
   $("todayText").textContent = niceDate(today);
-  const monthCount = diaries.filter(diary => String(diary.date || "").slice(0, 7) === today.slice(0, 7)).length;
+  const monthCount = new Set(diaries.filter(diary => String(diary.date || "").slice(0, 7) === today.slice(0, 7)).map(diary => diary.date)).size;
   $("homeSummary").textContent = `共 ${diaries.length} 篇 · 本月 ${monthCount} 天 · 连续 ${getStreak()} 天`;
 
   const draft = safeParse(localStorage.getItem(DRAFT), null);
-  const hasDraft = Boolean(draft && (String(draft.title || "").trim() || String(draft.content || "").trim() || String(draft.contentHtml || "").trim()));
+  const hasDraft = hasDiaryContent(draft);
   $("continueDraftCard")?.classList.toggle("hidden", !hasDraft);
   if (hasDraft && $("draftSavedText")) {
-    $("draftSavedText").textContent = draft.savedAt ? `保存于 ${formatDateTime(draft.savedAt)}` : "草稿已安全保存在本机";
+    $("draftPreviewTitle").textContent = diaryDisplayTitle(draft) || "未完成的日记";
+    const label = draft.editingDiaryId ? "编辑草稿" : "新日记草稿";
+    $("draftSavedText").textContent = draft.savedAt ? `${label} · ${formatDateTime(draft.savedAt)}` : label;
   }
 
   renderMonthlyInsights(today);
@@ -1495,7 +1487,7 @@ function randomMemory() {
 
 function continueDraft() {
   const draft = safeParse(localStorage.getItem(DRAFT), null);
-  if (!draft || (!String(draft.title || "").trim() && !String(draft.content || "").trim())) {
+  if (!hasDiaryContent(draft)) {
     notify("目前没有未完成草稿");
     return;
   }
@@ -1505,7 +1497,7 @@ function continueDraft() {
 function openDiaryCollection(scope = "all") {
   collectionScope = scope;
   searchFilter = scope === "favorite" ? "favorite" : scope === "pinned" ? "pinned" : "all";
-  if ($("query")) $("query").value = "";
+  clearSearch({ keepScope: true, render: false, focus: false });
   syncSearchFilterButtons?.();
   showView("search");
   window.setTimeout(() => $("query")?.focus(), 80);
@@ -1757,12 +1749,7 @@ function startNewDiaryEditor() {
   lastConfirmedSignature = "";
 
   const draft = safeParse(localStorage.getItem(DRAFT), null);
-  const hasDraft = draft && (
-    String(draft.title || "").trim() ||
-    String(draft.content || "").trim() ||
-    (Array.isArray(draft.tags) && draft.tags.length) ||
-    String(draft.weather || "").trim()
-  );
+  const hasDraft = hasDiaryContent(draft);
   const draftDiary = hasDraft && draft.editingDiaryId
     ? diaries.find(item => item.id === draft.editingDiaryId)
     : null;
@@ -1840,15 +1827,13 @@ function autosave() {
   autosaveTimer = setTimeout(() => {
     autosaveTimer = null;
     saveDraftNow(true);
-  }, 20000);
+  }, 1200);
 }
 
-function saveDraftNow(showStatus = true) {
+function saveDraftNow(showStatus = true, editorData = getEditorData()) {
   clearTimeout(autosaveTimer);
   autosaveTimer = null;
-  const draft = getEditorData();
-  draft.editingDiaryId = currentId || "";
-  draft.savedAt = new Date().toISOString();
+  const draft = { ...editorData, editingDiaryId: currentId || "", savedAt: new Date().toISOString() };
   try {
     localStorage.setItem(DRAFT, JSON.stringify(draft));
     if (showStatus) {
@@ -1869,16 +1854,19 @@ function saveDraftNow(showStatus = true) {
 async function saveDiary(goHome = true) {
   clearTimeout(autosaveTimer);
 
+  autosaveTimer = null;
   const data = getEditorData();
   const today = localDateKey();
 
-  if (!data.title.trim() && !data.content.trim()) {
+  if (!hasDiaryContent(data)) {
     notify("请先写下一些内容");
     $("content").focus();
     return false;
   }
 
   const now = new Date().toISOString();
+  const previousList = diaries.slice();
+  const previousId = currentId;
 
   if (currentId) {
     const index = diaries.findIndex(diary => diary.id === currentId);
@@ -1953,7 +1941,13 @@ async function saveDiary(goHome = true) {
     currentId = newEntry.id;
   }
 
-  if (!persist()) return false;
+  if (!persist()) {
+    diaries = previousList;
+    currentId = previousId;
+    saveDraftNow(false, data);
+    $("saveState").textContent = "日记未保存";
+    return false;
+  }
 
   localStorage.removeItem(DRAFT);
   const confirmedDiary = diaries.find(diary => diary.id === currentId);
@@ -2133,6 +2127,16 @@ function changeMonth(step) {
   renderCalendar();
 }
 
+function jumpCalendar(value, date = null) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value);
+  if (!match) return;
+  const next = new Date();
+  next.setFullYear(Number(match[1]), Number(match[2]) - 1, 1);
+  month = next;
+  shownDate = date;
+  renderCalendar();
+}
+
 function calendarDayIcon(day, hasDiary) {
   const icons = [
     "🌸", "🎀", "✨", "🍓", "🐰", "🌈", "☁️", "🫧",
@@ -2162,6 +2166,7 @@ function renderCalendar() {
   const monthIndex = month.getMonth();
 
   $("monthTitle").textContent = `${year}年${monthIndex + 1}月`;
+  $("calendarJumpMonth").value = `${String(year).padStart(4, "0")}-${String(monthIndex + 1).padStart(2, "0")}`;
 
   const firstWeekday = new Date(year, monthIndex, 1).getDay();
   const totalDays = new Date(year, monthIndex + 1, 0).getDate();
@@ -2312,102 +2317,109 @@ function writeForDate(date) {
   showView("write");
 }
 
-function getSearchSourceDiaries() {
-  const base = [...diaries];
-  if (collectionScope === "favorite") return base.filter(diary => diary.isFavorite);
-  if (collectionScope === "pinned") return base.filter(diary => diary.isPinned);
-  return base;
-}
-
-function diaryHasImages(diary) {
-  return Boolean((diary.imageIds || diary.images || []).length || String(diary.contentHtml || "").includes("data-asset-id"));
-}
-
 function syncSearchFilterButtons() {
   $("searchFilters")?.querySelectorAll("button[data-filter]").forEach(button => {
-    button.classList.toggle("active", button.dataset.filter === searchFilter);
+    const active = button.dataset.filter === searchFilter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
 }
 
 function setSearchFilter(filter = "all") {
+  collectionScope = "all";
   searchFilter = ["all", "recent", "favorite", "pinned", "images"].includes(filter) ? filter : "all";
-  syncSearchFilterButtons();
   renderSearch();
 }
 
-function renderSearch() {
-  const query = String($("query")?.value || "").trim().toLowerCase();
-  const moodSelect = $("searchMoodFilter");
-  const monthSelect = $("searchMonthFilter");
-  const selectedMood = moodSelect?.value || "";
-  const selectedMonth = monthSelect?.value || "";
-  if (moodSelect) {
-    const moodsAvailable = [...new Set(diaries.map(item => item.mood).filter(Boolean))].sort();
-    moodSelect.innerHTML = '<option value="">全部心情</option>' + moodsAvailable.map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
-    moodSelect.value = moodsAvailable.includes(selectedMood) ? selectedMood : "";
-  }
-  if (monthSelect) {
-    const monthsAvailable = [...new Set(diaries.map(item => String(item.date || "").slice(0, 7)).filter(value => /^\d{4}-\d{2}$/.test(value)))].sort().reverse();
-    monthSelect.innerHTML = '<option value="">全部月份</option>' + monthsAvailable.map(value => `<option value="${esc(value)}">${esc(value.replace("-", "年"))}月</option>`).join("");
-    monthSelect.value = monthsAvailable.includes(selectedMonth) ? selectedMonth : "";
-  }
-  let results = getSearchSourceDiaries().filter(diary => {
-    if (!query) return true;
-    const searchable = [
-      diary.title,
-      diary.content,
-      diary.weather,
-      diary.mood,
-      diary.location,
-      diary.notebook,
-      ...(diary.tags || [])
-    ].join(" ").toLowerCase();
-    return searchable.includes(query);
-  });
+function updateArchiveOptions(select, values, emptyText, display = String) {
+  if (!select) return;
+  const stamp = JSON.stringify(values);
+  if (select.dataset.values === stamp) return;
+  const previous = select.value;
+  select.replaceChildren(new Option(emptyText, ""), ...values.map(value => new Option(display(value), value)));
+  select.value = values.includes(previous) ? previous : "";
+  select.dataset.values = stamp;
+}
 
-  if (searchFilter === "favorite") results = results.filter(diary => diary.isFavorite);
-  if (searchFilter === "pinned") results = results.filter(diary => diary.isPinned);
-  if (searchFilter === "images") results = results.filter(diary => diaryHasImages(diary));
-  const moodFilterValue = moodSelect?.value || "";
-  const monthFilterValue = monthSelect?.value || "";
-  if (moodFilterValue) results = results.filter(diary => diary.mood === moodFilterValue);
-  if (monthFilterValue) results = results.filter(diary => String(diary.date || "").slice(0, 7) === monthFilterValue);
+function scheduleSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderSearch, 130);
+}
 
-  results = results.sort((a, b) => {
-    const primaryA = searchFilter === "recent" ? (a.updatedAt || a.confirmedAt || a.createdAt || a.date || "") : (a.confirmedAt || a.createdAt || a.date || "");
-    const primaryB = searchFilter === "recent" ? (b.updatedAt || b.confirmedAt || b.createdAt || b.date || "") : (b.confirmedAt || b.createdAt || b.date || "");
-    if (Boolean(a.isPinned) !== Boolean(b.isPinned)) return a.isPinned ? -1 : 1;
-    return String(primaryB).localeCompare(String(primaryA));
-  });
+function renderArchivePage(focusFirst = false, limit = window.DiarySearch.PAGE_SIZE) {
+  const next = archiveRows.slice(archiveShown, archiveShown + limit);
+  const resultList = $("searchList");
+  const previousCount = resultList.children.length;
+  resultList.insertAdjacentHTML("beforeend", next.map(item => diaryItem(item, archiveWords)).join(""));
+  archiveShown += next.length;
+  $("archiveMore").hidden = archiveShown >= archiveRows.length;
+  $("archiveStatus").textContent = `找到 ${archiveRows.length} 篇 · 已显示 ${archiveShown} 篇`;
+  if (focusFirst && next.length) resultList.children[previousCount]?.querySelector(".diary-main")?.focus();
+}
 
+function renderSearch(options = {}) {
+  const initialSize = options.preserve ? Math.max(window.DiarySearch.PAGE_SIZE, archiveShown) : window.DiarySearch.PAGE_SIZE;
+  clearTimeout(searchTimer);
+  searchTimer = null;
+  const search = window.DiarySearch;
+  const values = search.optionValues(diaries);
+  updateArchiveOptions($("searchMoodFilter"), values.moods, "全部心情");
+  updateArchiveOptions($("searchNotebookFilter"), values.notebooks, "全部日记本");
+  updateArchiveOptions($("searchMonthFilter"), values.months, "全部月份", value => `${value.replace("-", "年")}月`);
+  const filters = Object.fromEntries(Object.entries(archiveFilters).map(([key,id]) => [key, $(id)?.value || ""]));
+  const query = $("query")?.value || "";
+  const activeCount = ["mood", "notebook", "month", "from", "to"].filter(key => Boolean(filters[key])).length;
+  $("archiveFilterHint").textContent = activeCount ? `已选 ${activeCount} 项` : "";
   syncSearchFilterButtons();
+  const reversedDates = filters.from && filters.to && filters.from > filters.to;
+  const result = reversedDates
+    ? { rows: [], words: [] }
+    : search.run(diaries, { ...filters, query, filter: searchFilter, scope: collectionScope });
+  archiveRows = result.rows;
+  archiveWords = result.words;
+  archiveShown = 0;
+  $("archiveExport").hidden = !archiveRows.length;
+
   const summary = $("searchSummary");
   if (summary) {
     const favoriteCount = diaries.filter(diary => diary.isFavorite).length;
     const pinnedCount = diaries.filter(diary => diary.isPinned).length;
-    summary.innerHTML = `<div><b>${results.length}</b><span>${query ? "筛选结果" : "当前列表"}</span></div><div><b>${diaries.length}</b><span>总篇数</span></div><div><b>${favoriteCount}</b><span>已收藏</span></div><div><b>${pinnedCount}</b><span>已置顶</span></div>`;
+    summary.innerHTML = `<div><b>${archiveRows.length}</b><span>当前结果</span></div><div><b>${diaries.length}</b><span>总篇数</span></div><div><b>${favoriteCount}</b><span>已收藏</span></div><div><b>${pinnedCount}</b><span>已置顶</span></div>`;
   }
-
-  if (!diaries.length) {
-    $("searchList").innerHTML = '<div class="card empty">还没有日记可以搜索。</div>';
+  $("searchList").replaceChildren();
+  if (!archiveRows.length) {
+    $("archiveMore").hidden = true;
+    $("archiveStatus").textContent = reversedDates ? "结束日期应晚于或等于开始日期。" : "找到 0 篇";
+    const message = !diaries.length ? "还没有日记可以搜索。" : "没有找到符合条件的日记。";
+    $("searchList").innerHTML = `<div class="card empty archive-empty"><span>${message}</span>${
+      diaries.length ? '<button data-action="reset-archive" class="ghost" type="button">重置筛选</button>' : ""
+    }</div>`;
     return;
   }
-  if (!results.length) {
-    $("searchList").innerHTML = '<div class="card empty">没有找到符合条件的日记，换个关键词或筛选条件试试。</div>';
-    return;
-  }
-  $("searchList").innerHTML = `
-    <div class="hint search-result-count">${query ? `找到 ${results.length} 篇相关日记` : `共展示 ${results.length} 篇日记`}</div>
-    ${results.map(item => diaryItem(item, query)).join("")}
-  `;
+  renderArchivePage(false, initialSize);
 }
 
-function clearSearch() {
+function clearSearch(options = {}) {
   if ($("query")) $("query").value = "";
-  renderSearch();
-  $("query")?.focus();
+  for (const [name, id] of Object.entries(archiveFilters)) {
+    const control = $(id);
+    if (control) control.value = name === "sort" ? "newest" : "";
+  }
+  if (!options.keepScope) {
+    collectionScope = "all";
+    searchFilter = "all";
+  }
+  if (options.render !== false) renderSearch();
+  if (options.focus !== false) $("query")?.focus();
 }
 
+function exportArchiveResults() {
+  if (!archiveRows.length) return;
+  const matches = archiveRows.map(diaryMarkdown).join("\n\n");
+  downloadBlob(new Blob(["\ufeff" + matches], { type: "text/markdown;charset=utf-8" }),
+    `拾光日记-筛选结果-${localDateKey()}.md`);
+  notify(`已导出 ${archiveRows.length} 篇日记的 Markdown`);
+}
 
 function applyTheme(theme) {
   if (theme === "dark") {
@@ -2633,12 +2645,12 @@ async function clearAll() {
   currentId = null;
   shownDate = null;
   trash = [];
-  localStorage.removeItem(KEY);
+  localStorage.setItem(KEY, "[]");
   localStorage.removeItem(DRAFT);
-  localStorage.removeItem(TRASH_KEY);
-  for (const assetId of diaryAssetIds) await deleteAsset(assetId).catch(() => {});
+  localStorage.setItem(TRASH_KEY, "[]");
   window.StorageManager?.writeDiaries([]);
   window.StorageManager?.writeTrash([]);
+  for (const assetId of diaryAssetIds) await deleteAsset(assetId).catch(() => {});
 
   fillEditor({
     title: "",
@@ -3283,7 +3295,7 @@ async function showStorageDiagnostics() {
     </div>
     <p>${esc(quotaText)}</p>
     <p>草稿占用：${(draftBytes/1024).toFixed(1)} KB；最近一次安全快照：${localStorage.getItem(RECOVERY_KEY) ? "可恢复" : "暂无"}。</p>
-    <p>主数据状态：${storageState.indexedDBPrimary ? "IndexedDB主存储已启用" : "正在使用兼容存储"}${storageState.updatedAt ? ` · 最近同步 ${esc(formatDateTime(storageState.updatedAt))}` : ""}。</p>
+    <p>主数据状态：${storageState.indexedDBPrimary ? "本机存储与 IndexedDB 副本已启用" : "正在使用本机兼容存储"}${storageState.updatedAt ? ` · 最近同步 ${esc(formatDateTime(storageState.updatedAt))}` : ""}。</p>
     <p class="hint">旧键名继续保留用于兼容；正文、历史版本与回收站会同步到 IndexedDB，图片继续保存在本地资源库。保存前会保留安全快照。</p>`);
 }
 
@@ -3459,7 +3471,6 @@ async function init() {
   ["shiguang-app-lock-v1", "shiguang-gesture-lock-v1", "shiguang-gesture-lock-v1-length", "shiguang-biometric-id-v1", "shiguang-auto-lock-v1"].forEach(key => {
     try { localStorage.removeItem(key); } catch (error) { console.warn("清理旧锁定配置失败：", error); }
   });
-  await window.StorageManager?.migrate();
   const saved = window.StorageManager
     ? await window.StorageManager.readDiaries()
     : safeParse(localStorage.getItem(KEY), []);
@@ -3529,8 +3540,6 @@ async function init() {
   });
 
   renderHome();
-  renderCalendar();
-  renderSearch();
   setupNavigationHistory();
   window.PetManager?.init();
   window.PetStreak?.init?.();
@@ -3552,25 +3561,26 @@ $("reader")?.addEventListener("touchend", event => {
   openAdjacentDiary(distance > 0 ? -1 : 1);
 }, { passive: true });
 
-window.addEventListener("beforeunload", () => {
-  if (editorDirty) saveDraftNow(false);
+function flushEditorDraft() {
+  if (editorDirty && $("write")?.classList.contains("active")) saveDraftNow(false);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushEditorDraft();
+});
+window.addEventListener("pagehide", event => {
+  flushEditorDraft();
+  if (event.persisted) return;
   if (profileAvatarObjectUrl) URL.revokeObjectURL(profileAvatarObjectUrl);
   window.PetManager?.pause();
 });
-
-document.addEventListener("gesturestart", event => {
-  event.preventDefault();
-}, { passive: false });
-
-document.addEventListener("touchmove", event => {
-  if (event.touches && event.touches.length > 1) {
+document.addEventListener("keydown", event => {
+  if (event.isComposing || !$("write")?.classList.contains("active")) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
     event.preventDefault();
+    if (!editorExitPromise) saveDraftNow(true);
   }
-}, { passive: false });
-
-window.addEventListener("wheel", event => {
-  if (event.ctrlKey) event.preventDefault();
-}, { passive: false });
+});
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeUtilityModal();

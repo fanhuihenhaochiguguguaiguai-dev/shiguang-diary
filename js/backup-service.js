@@ -117,7 +117,9 @@
   function findEocd(bytes) {
     const min = Math.max(0, bytes.length - 65557);
     for (let offset = bytes.length - 22; offset >= min; offset -= 1) {
-      if (new DataView(bytes.buffer, bytes.byteOffset + offset, 4).getUint32(0, true) === 0x06054b50) return offset;
+      const candidate = new DataView(bytes.buffer, bytes.byteOffset + offset, 22);
+      if (candidate.getUint32(0, true) === 0x06054b50 &&
+          offset + 22 + candidate.getUint16(20, true) === bytes.length) return offset;
     }
     return -1;
   }
@@ -128,9 +130,16 @@
     const eocd = new DataView(bytes.buffer, bytes.byteOffset + eocdOffset, 22);
     const count = eocd.getUint16(10, true);
     let pointer = eocd.getUint32(16, true);
+    const directoryStart = pointer;
+    const directoryEnd = pointer + eocd.getUint32(12, true);
+    if (directoryEnd !== eocdOffset || eocd.getUint16(4, true) !== 0 ||
+        eocd.getUint16(6, true) !== 0 || eocd.getUint16(8, true) !== count) {
+      throw new Error("ZIP目录损坏");
+    }
     const files = new Map();
 
     for (let index = 0; index < count; index += 1) {
+      if (pointer + 46 > directoryEnd) throw new Error("ZIP目录损坏");
       const central = new DataView(bytes.buffer, bytes.byteOffset + pointer, 46);
       if (central.getUint32(0, true) !== 0x02014b50) throw new Error("ZIP目录损坏");
       const method = central.getUint16(10, true);
@@ -140,15 +149,25 @@
       const extraLength = central.getUint16(30, true);
       const commentLength = central.getUint16(32, true);
       const localOffset = central.getUint32(42, true);
-      const name = decoder.decode(bytes.slice(pointer + 46, pointer + 46 + nameLength));
+      const nextPointer = pointer + 46 + nameLength + extraLength + commentLength;
+      if (nextPointer > directoryEnd || localOffset + 30 > directoryStart ||
+          central.getUint32(24, true) !== compressedSize) throw new Error("ZIP目录损坏");
+      const name = decoder.decode(bytes.subarray(pointer + 46, pointer + 46 + nameLength));
       const local = new DataView(bytes.buffer, bytes.byteOffset + localOffset, 30);
       if (local.getUint32(0, true) !== 0x04034b50) throw new Error("ZIP文件头损坏");
       const localNameLength = local.getUint16(26, true);
       const localExtraLength = local.getUint16(28, true);
       const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-      files.set(name, bytes.slice(dataStart, dataStart + compressedSize));
-      pointer += 46 + nameLength + extraLength + commentLength;
+      const dataEnd = dataStart + compressedSize;
+      const localName = decoder.decode(bytes.subarray(localOffset + 30, localOffset + 30 + localNameLength));
+      if (dataEnd > directoryStart || local.getUint16(8, true) !== method ||
+          localName !== name || files.has(name)) throw new Error("ZIP文件头损坏");
+      const entry = bytes.subarray(dataStart, dataEnd);
+      if (crc32(entry) !== central.getUint32(16, true)) throw new Error("ZIP文件校验失败，备份可能已损坏");
+      files.set(name, entry);
+      pointer = nextPointer;
     }
+    if (pointer !== directoryEnd) throw new Error("ZIP目录损坏");
     return files;
   }
 
@@ -173,18 +192,38 @@
     return JSON.parse(decoder.decode(bytes));
   }
 
+  function diaryRows(value) {
+    if (!Array.isArray(value) || value.some(row => !row || typeof row !== "object" || Array.isArray(row))) {
+      throw new Error("备份中的日记列表格式不正确");
+    }
+    return value;
+  }
+
+  function records(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("备份数据格式不正确");
+    return value;
+  }
+
+  function diaryImageIds(diaries) {
+    const ids = diaries.flatMap(item => [
+      ...(item.images || []),
+      ...(item.versions || []).flatMap(version => version.images || [])
+    ]);
+    return [...new Set(ids)].filter(id => typeof id === "string" && id && !/^data:image\//i.test(id));
+  }
+
   const BackupService = {
+    diaryImageIds,
     async createPackage({ diaries = [], trash = [], settings = {}, getAsset }) {
-      const versions = {};
-      const diaryRows = diaries.map(item => {
+      const versions = Object.create(null);
+      const rows = diaries.map(item => {
         versions[item.id] = Array.isArray(item.versions) ? item.versions : [];
         const copy = { ...item };
         delete copy.versions;
         return copy;
       });
       const imageIds = [...new Set([
-        ...diaries.flatMap(item => item.images || []),
-        ...trash.flatMap(item => item.images || []),
+        ...diaryImageIds([...diaries, ...trash]),
         "custom-avatar",
         "profile-avatar",
         "profile-cover",
@@ -195,7 +234,7 @@
         "custom-background-original-reader",
         "custom-background-original-editor"
       ])];
-      const imageManifest = {};
+      const imageManifest = Object.create(null);
       const imageEntries = [];
       for (const id of imageIds) {
         const blob = await getAsset(id).catch(() => null);
@@ -216,7 +255,7 @@
       };
       return createZip([
         jsonEntry("manifest.json", manifest),
-        jsonEntry("diaries.json", diaryRows),
+        jsonEntry("diaries.json", rows),
         jsonEntry("versions.json", versions),
         jsonEntry("settings.json", settings),
         jsonEntry("trash.json", trash),
@@ -228,32 +267,42 @@
       if (!file) throw new Error("未选择备份文件");
       if (/\.json$/i.test(file.name) || file.type.includes("json")) {
         const parsed = JSON.parse(await file.text());
+        const root = Array.isArray(parsed) ? { diaries: parsed } : records(parsed);
+        const single = root.format === "shiguang-single-diary-v1";
+        const diaries = diaryRows(single ? [root.diary] : root.diaries);
+        const assets = records(root.assets ?? {});
+        if (Object.values(assets).some(value => typeof value !== "string" || !/^data:image\//i.test(value))) {
+          throw new Error("备份中的图片格式不正确");
+        }
         return {
           legacy: true,
-          manifest: { format: "legacy-json", diaryCount: (Array.isArray(parsed) ? parsed : parsed.diaries || []).length },
-          diaries: Array.isArray(parsed) ? parsed : parsed.diaries || [],
-          trash: parsed.trash || [],
-          settings: parsed.settings || {},
-          imageBlobs: new Map(Object.entries(parsed.assets || {}).map(([id, dataUrl]) => [id, dataUrl]))
+          single,
+          manifest: { format: single ? root.format : "legacy-json", diaryCount: diaries.length },
+          diaries,
+          trash: single ? [] : diaryRows(root.trash ?? []),
+          settings: single ? {} : records(root.settings ?? {}),
+          imageBlobs: new Map(Object.entries(assets))
         };
       }
       const files = readZip(new Uint8Array(await file.arrayBuffer()));
       const manifest = parseJson(files, "manifest.json", null);
       if (!manifest || manifest.format !== "shiguang-zip-backup-v1") throw new Error("不是拾光日记ZIP备份");
-      const diaries = parseJson(files, "diaries.json", []);
-      const versions = parseJson(files, "versions.json", {});
-      diaries.forEach(item => { item.versions = versions[item.id] || []; });
+      const diaries = diaryRows(parseJson(files, "diaries.json", null));
+      if (Number.isInteger(manifest.diaryCount) && manifest.diaryCount !== diaries.length) throw new Error("ZIP日记数量与清单不一致");
+      const versions = records(parseJson(files, "versions.json", {}));
+      diaries.forEach(item => { item.versions = Array.isArray(versions[item.id]) ? versions[item.id] : []; });
       const imageBlobs = new Map();
-      Object.entries(manifest.imageManifest || {}).forEach(([id, info]) => {
-        const bytes = files.get(info.entry);
-        if (bytes) imageBlobs.set(id, new Blob([bytes], { type: info.type || "application/octet-stream" }));
+      Object.entries(records(manifest.imageManifest ?? {})).forEach(([id, info]) => {
+        const bytes = files.get(info?.entry);
+        if (!bytes) throw new Error("ZIP缺少清单中的图片");
+        imageBlobs.set(id, new Blob([bytes], { type: info.type || "application/octet-stream" }));
       });
       return {
         legacy: false,
         manifest,
         diaries,
-        trash: parseJson(files, "trash.json", []),
-        settings: parseJson(files, "settings.json", {}),
+        trash: diaryRows(parseJson(files, "trash.json", [])),
+        settings: records(parseJson(files, "settings.json", {})),
         imageBlobs
       };
     }

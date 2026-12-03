@@ -2525,6 +2525,7 @@ function mergeImportedDiaries(current, imported, mode) {
 async function importData(event) {
   const file = event.target.files?.[0];
   if (!file) return;
+  let diariesSaved = false;
 
   try {
     if (!window.BackupService) throw new Error("备份组件未加载");
@@ -2543,27 +2544,27 @@ async function importData(event) {
       [
         { label: "合并并保留较新版本", value: "merge", primary: true },
         { label: "仅补充缺失内容", value: "missing" },
-        { label: "覆盖当前日记", value: "overwrite", className: "danger dialog-danger" }
+        ...(packageData.single ? [] : [
+          { label: "覆盖当前日记", value: "overwrite", className: "danger dialog-danger" }
+        ])
       ],
       { title: "导入拾光日记备份" }
     );
     if (!mode) return;
 
-    localStorage.setItem(RECOVERY_KEY, JSON.stringify(diaries));
-    diaries = mergeImportedDiaries(diaries, normalized, mode);
+    const previousDiaries = diaries;
+    const nextDiaries = mergeImportedDiaries(diaries, normalized, mode);
     const currentTrashMap = new Map(trash.map(item => [item.id, item]));
-    if (mode === "overwrite") {
-      trash = importedTrash;
-    } else {
-      importedTrash.forEach(item => { if (!currentTrashMap.has(item.id)) currentTrashMap.set(item.id, item); });
-      trash = [...currentTrashMap.values()];
-    }
-
+    importedTrash.forEach(item => { if (!currentTrashMap.has(item.id)) currentTrashMap.set(item.id, item); });
+    const nextTrash = mode === "overwrite" ? importedTrash : [...currentTrashMap.values()];
+    const imageEntries = [];
     for (const [id, value] of packageData.imageBlobs || []) {
-      let blob = value;
-      if (typeof value === "string") blob = dataURLToBlob(value);
-      if (blob instanceof Blob) await putAsset(id, blob);
+      const blob = typeof value === "string" ? dataURLToBlob(value) : value;
+      if (!(blob instanceof Blob)) throw new Error("备份中的图片无法读取");
+      imageEntries.push([id, blob]);
     }
+    localStorage.setItem(RECOVERY_KEY, JSON.stringify(previousDiaries));
+    if (imageEntries.length) await putAssets(imageEntries);
 
     const ignoredLegacySettings = new Set([
       "shiguang-app-lock-v1",
@@ -2586,9 +2587,15 @@ async function importData(event) {
       localStorage.setItem(key, value);
     });
 
-    if (!persist()) throw new Error("日记写入失败");
+    diaries = nextDiaries;
+    if (!persist()) {
+      diaries = previousDiaries;
+      throw new Error("日记写入失败");
+    }
+    diariesSaved = true;
+    trash = nextTrash;
     persistTrash();
-    localStorage.removeItem(DRAFT);
+    if (!packageData.single) localStorage.removeItem(DRAFT);
     renderHome();
     renderCalendar();
     renderSearch();
@@ -2597,7 +2604,8 @@ async function importData(event) {
     notify(`导入成功：当前共有 ${diaries.length} 篇日记`);
   } catch (error) {
     console.error("导入失败：", error);
-    await AppDialog.alert(`导入失败：${error.message || "文件格式不正确"}\n现有数据没有被删除。`, "导入失败");
+    const detail = diariesSaved ? "日记已写入，请检查回收站及设置。" : "日记列表未更新。";
+    await AppDialog.alert(`导入未完成：${error.message || "文件格式不正确"}\n${detail}`, "导入未完成");
   } finally {
     event.target.value = "";
   }
@@ -2661,14 +2669,29 @@ function openAssetDB() {
   });
 }
 
-async function putAsset(key, value) {
+async function putAssets(entries) {
   const db = await openAssetDB();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction("assets", "readwrite");
-    transaction.objectStore("assets").put(value, key);
-    transaction.oncomplete = () => { db.close(); resolve(key); };
-    transaction.onerror = () => { db.close(); reject(transaction.error); };
-  });
+  try {
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction("assets", "readwrite");
+      const store = transaction.objectStore("assets");
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error || new Error("图片写入已中止"));
+      try {
+        for (const [key, value] of entries) store.put(value, key);
+      } catch (error) {
+        transaction.abort();
+        reject(error);
+      }
+    });
+  } finally {
+    db.close();
+  }
+}
+
+async function putAsset(key, value) {
+  await putAssets([[key, value]]);
+  return key;
 }
 
 async function getAsset(key) {
@@ -3051,7 +3074,18 @@ async function exportCurrentDiary() {
   if (format === "md") {
     downloadBlob(new Blob(["\ufeff" + diaryMarkdown(diary)], { type: "text/markdown;charset=utf-8" }), `${safeName}.md`);
   } else if (format === "json") {
-    downloadBlob(new Blob([JSON.stringify({ format: "shiguang-single-diary-v1", exportedAt: new Date().toISOString(), diary }, null, 2)], { type: "application/json;charset=utf-8" }), `${safeName}.json`);
+    try {
+      const images = await Promise.all(BackupService.diaryImageIds([diary]).map(async id => {
+        const blob = await getAsset(id);
+        return blob ? [id, await blobToDataURL(blob)] : null;
+      }));
+      const assets = Object.fromEntries(images.filter(Boolean));
+      const data = { format: "shiguang-single-diary-v1", exportedAt: new Date().toISOString(), diary, assets };
+      downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }), `${safeName}.json`);
+    } catch (error) {
+      await AppDialog.alert(`单篇日记导出失败：${error.message || error}`, "导出失败");
+      return;
+    }
   } else {
     const text = [`《${diaryDisplayTitle(diary)}》`, niceDate(diary.date), diary.mood || "", diary.weather || "", "", diary.content || ""].join("\n");
     downloadBlob(new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" }), `${safeName}.txt`);
